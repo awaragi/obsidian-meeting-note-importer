@@ -16,8 +16,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "1.3.0",
     description: {
       en: "See what’s new when the plugin updates — curated release notes in the app, with easy access from settings.",
-      fr: "Découvrez les nouveautés à chaque mise à jour — notes de version dans l'application, aussi accessibles depuis les paramètres.",
-      es: "Consulta las novedades al actualizar el plugin: notas de versión en la app, también desde ajustes.",
+      fr: "Découvrez les nouveautés à chaque mise à jour : des notes de version directement dans l'application, également accessibles depuis les paramètres.",
+      es: "Descubre las novedades con cada actualización: notas de versión dentro de la aplicación, también accesibles desde los ajustes.",
     },
     new: {
       en: [
@@ -26,14 +26,14 @@ export const CHANGELOG: ChangelogEntry[] = [
         "Localized notes for English, French, and Spanish",
       ],
       fr: [
-        "Modale Nouveautés après une mise à jour (ou au premier lancement jusqu'à « Ne plus afficher »)",
-        "Bouton dans les paramètres pour rouvrir tout l'historique des versions",
-        "Notes localisées en anglais, français et espagnol",
+        "Fenêtre « Nouveautés » affichée après une mise à jour (ou au premier lancement, jusqu'à ce que vous choisissiez « Ne plus afficher »)",
+        "Bouton dans les paramètres pour consulter à tout moment l'historique complet des versions",
+        "Notes disponibles en anglais, en français et en espagnol",
       ],
       es: [
-        "Modal de Novedades tras una actualización (o en el primer inicio hasta descartarlo)",
-        "Botón en ajustes para volver a abrir el historial completo de versiones",
-        "Notas localizadas en inglés, francés y español",
+        "Ventana «Novedades» tras una actualización (o en el primer inicio, hasta que elijas «No volver a mostrar»)",
+        "Botón en los ajustes para consultar en cualquier momento el historial completo de versiones",
+        "Notas disponibles en inglés, francés y español",
       ],
     },
     updated: {
@@ -41,10 +41,10 @@ export const CHANGELOG: ChangelogEntry[] = [
         "Release process checks that curated notes exist for the version being tagged",
       ],
       fr: [
-        "Le processus de release vérifie que des notes existent pour la version taguée",
+        "La procédure de publication vérifie que des notes de version existent pour chaque nouvelle version",
       ],
       es: [
-        "El proceso de release comprueba que existan notas para la versión que se etiqueta",
+        "El proceso de publicación comprueba que existan notas de versión para cada nueva versión",
       ],
     },
   },
@@ -52,8 +52,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "1.2.1",
     description: {
       en: "Compatibility and styling polish for Obsidian’s lint rules and pop-out windows.",
-      fr: "Compatibilité et polish de style pour les règles de lint Obsidian et les fenêtres détachées.",
-      es: "Compatibilidad y pulido de estilos para las reglas de lint de Obsidian y ventanas emergentes.",
+      fr: "Améliorations de compatibilité et finitions visuelles, notamment pour les fenêtres détachées et le respect des règles de validation d'Obsidian.",
+      es: "Mejoras de compatibilidad y retoques visuales, sobre todo para las ventanas emergentes y el cumplimiento de las reglas de validación de Obsidian.",
     },
     new: { en: [], fr: [], es: [] },
     updated: {
@@ -62,12 +62,12 @@ export const CHANGELOG: ChangelogEntry[] = [
         "Hidden modal elements use a more specific CSS selector to satisfy Obsidian CSS lint",
       ],
       fr: [
-        "Les minuteries utilisent window.setTimeout pour la compatibilité avec les fenêtres détachées",
-        "Les éléments masqués de la modale utilisent un sélecteur CSS plus spécifique pour satisfaire le lint CSS d'Obsidian",
+        "Meilleur fonctionnement de l'extension dans les fenêtres détachées",
+        "Ajustement des styles de la fenêtre d'importation pour respecter les règles CSS d'Obsidian",
       ],
       es: [
-        "Los temporizadores usan window.setTimeout para compatibilidad con ventanas emergentes",
-        "Los elementos ocultos del modal usan un selector CSS más específico para cumplir el lint CSS de Obsidian",
+        "Mejor funcionamiento del plugin en las ventanas emergentes",
+        "Ajuste de los estilos de la ventana de importación para cumplir las reglas CSS de Obsidian",
       ],
     },
   },
@@ -75,8 +75,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "1.2.0",
     description: {
       en: "Create a meeting note without an invite — quick manual entry, a dedicated command, and optional ribbon control.",
-      fr: "Créez une note de réunion sans invitation — saisie manuelle rapide, commande dédiée et contrôle optionnel du ruban.",
-      es: "Crea una nota de reunión sin invitación: entrada manual rápida, un comando dedicado y control opcional de la cinta.",
+      fr: "Créez une note de réunion sans invitation : saisie rapide, commande dédiée et icône du ruban désormais facultative.",
+      es: "Crea una nota de reunión sin invitación: entrada rápida, un comando dedicado y un icono del panel lateral ahora opcional.",
     },
     new: {
       en: [
@@ -84,12 +84,12 @@ export const CHANGELOG: ChangelogEntry[] = [
         "“New quick meeting note” command that opens the modal on the manual tab",
       ],
       fr: [
-        "Onglet Saisie rapide/manuelle avec titre, date et heures de début/fin",
-        "Commande « Nouvelle note de réunion rapide » qui ouvre la modale sur l'onglet manuel",
+        "Onglet « Saisie rapide » avec titre, date et heures de début et de fin",
+        "Commande « Nouvelle note de réunion rapide », qui ouvre directement l'onglet « Saisie rapide »",
       ],
       es: [
-        "Pestaña de entrada rápida/manual con título, fecha y horas de inicio/fin",
-        "Comando « Nueva nota de reunión rápida » que abre el modal en la pestaña manual",
+        "Pestaña «Entrada rápida» con título, fecha y horas de inicio y fin",
+        "Comando «Nueva nota de reunión rápida», que abre directamente la pestaña «Entrada rápida»",
       ],
     },
     updated: {
@@ -98,12 +98,12 @@ export const CHANGELOG: ChangelogEntry[] = [
         "Manual entry defaults round to your configured time increment",
       ],
       fr: [
-        "Icône de ruban optionnelle via un nouveau basculeur dans les paramètres (prend effet après rechargement)",
-        "La saisie manuelle arrondit par défaut selon votre incrément de temps configuré",
+        "Nouvelle option pour masquer l'icône du ruban (prend effet après le rechargement d'Obsidian)",
+        "Les heures proposées en saisie rapide sont arrondies selon l'incrément de temps choisi",
       ],
       es: [
-        "Icono de cinta opcional mediante un nuevo interruptor en ajustes (surte efecto tras recargar)",
-        "La entrada manual redondea por defecto según tu incremento de tiempo configurado",
+        "Nueva opción para ocultar el icono del panel lateral (se aplica tras recargar Obsidian)",
+        "Las horas propuestas en la entrada rápida se redondean según el incremento de tiempo elegido",
       ],
     },
   },
@@ -111,18 +111,18 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "1.1.1",
     description: {
       en: "Clearer override labeling and a setting for the default rename toggle when replacing a note.",
-      fr: "Libellés d'écrasement plus clairs et un paramètre pour le basculeur de renommage par défaut.",
-      es: "Etiquetas de reemplazo más claras y un ajuste para el interruptor de renombrar por defecto.",
+      fr: "Des libellés plus clairs lors du remplacement d'une note, et un nouveau paramètre pour activer le renommage par défaut.",
+      es: "Etiquetas más claras al sobrescribir una nota y un nuevo ajuste para activar el renombrado por defecto.",
     },
     new: {
       en: [
         "Setting to turn “Also rename the note” on by default when overriding",
       ],
       fr: [
-        "Paramètre pour activer « Aussi renommer la note » par défaut lors de l'écrasement",
+        "Paramètre pour cocher d'office « Renommer aussi la note en conséquence » lors d'un remplacement",
       ],
       es: [
-        "Ajuste para activar « También renombrar la nota » por defecto al reemplazar",
+        "Ajuste para activar por defecto «Renombrar también la nota en consecuencia» al sobrescribir",
       ],
     },
     updated: {
@@ -131,12 +131,12 @@ export const CHANGELOG: ChangelogEntry[] = [
         "Save-location line spacing and Obsidian lint cleanups",
       ],
       fr: [
-        "Le libellé d'écrasement bascule entre mise à jour du contenu et renommage selon le basculeur",
-        "Espacement de la ligne d'emplacement et correctifs de lint Obsidian",
+        "Le libellé indique désormais si seul le contenu est mis à jour ou si la note est aussi renommée",
+        "Meilleur espacement de la ligne d'emplacement d'enregistrement et corrections pour respecter les règles d'Obsidian",
       ],
       es: [
-        "La etiqueta de reemplazo cambia entre actualizar contenido y renombrar según el interruptor",
-        "Espaciado de la línea de ubicación y limpiezas de lint de Obsidian",
+        "La etiqueta indica ahora si solo se actualiza el contenido o si la nota también se renombra",
+        "Mejor espaciado de la línea de ubicación de guardado y correcciones para cumplir las reglas de Obsidian",
       ],
     },
   },
@@ -144,8 +144,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "1.1.0",
     description: {
       en: "More control over note filenames and the option to replace the note you already have open.",
-      fr: "Plus de contrôle sur les noms de fichiers et la possibilité de remplacer la note déjà ouverte.",
-      es: "Más control sobre los nombres de archivo y la opción de reemplazar la nota que ya tienes abierta.",
+      fr: "Davantage de contrôle sur le nom des fichiers, et la possibilité de remplacer la note déjà ouverte.",
+      es: "Más control sobre los nombres de archivo y la posibilidad de sobrescribir la nota que ya tienes abierta.",
     },
     new: {
       en: [
@@ -153,12 +153,12 @@ export const CHANGELOG: ChangelogEntry[] = [
         "Override current note toggle in the import modal",
       ],
       fr: [
-        "Modèle de nom de note configurable avec {{date}}, {{title}}, heures et organisateur",
-        "Basculeur pour écraser la note actuelle dans la modale d'import",
+        "Modèle de nom de note personnalisable avec {{date}}, {{title}}, les heures et l'organisateur",
+        "Option « Remplacer la note actuelle » dans la fenêtre d'importation",
       ],
       es: [
-        "Plantilla de nombre de nota configurable con {{date}}, {{title}}, horas y organizador",
-        "Interruptor para reemplazar la nota actual en el modal de importación",
+        "Plantilla de nombre de nota personalizable con {{date}}, {{title}}, las horas y el organizador",
+        "Opción «Sobrescribir nota actual» en la ventana de importación",
       ],
     },
     updated: { en: [], fr: [], es: [] },
