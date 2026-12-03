@@ -3,6 +3,7 @@ import { MeetingEvent } from "./icalParser";
 import { IcalMeetingNotesSettings } from "./settingsTab";
 import { t } from "./i18n";
 import { resolveNoteName } from "./noteNameResolver";
+import { resolveFolder } from "./modalContext";
 
 const BUILTIN_TEMPLATE = `---
 title: "{{date}} - {{title}}"
@@ -73,14 +74,13 @@ function buildNotesBlock(event: MeetingEvent): string {
 }
 
 export function resolveTargetFolder(app: App, settings: IcalMeetingNotesSettings): string {
-  if (settings.useActiveFolder) {
-    const activeFile = app.workspace.getActiveFile();
-    if (activeFile) {
-      const p = activeFile.parent?.path;
-      return p && p !== "/" ? p : "";
-    }
-  }
-  return settings.notesFolder;
+  const activeFile = settings.useActiveFolder ? app.workspace.getActiveFile() : null;
+  const parent = activeFile?.parent?.path;
+  return resolveFolder({
+    useActiveFolder: settings.useActiveFolder,
+    activeFileParent: activeFile ? (parent && parent !== "/" ? parent : "") : undefined,
+    notesFolder: settings.notesFolder,
+  }).folder;
 }
 
 async function ensureFolder(app: App, folderPath: string): Promise<void> {
@@ -139,10 +139,11 @@ export async function overrideMeetingNote(
 export async function createMeetingNote(
   app: App,
   event: MeetingEvent,
-  settings: IcalMeetingNotesSettings
+  settings: IcalMeetingNotesSettings,
+  targetFolder?: string
 ): Promise<TFile> {
   const fileName = `${resolveNoteName(settings.noteNameTemplate, event)}.md`;
-  const resolved = resolveTargetFolder(app, settings);
+  const resolved = targetFolder !== undefined ? targetFolder : resolveTargetFolder(app, settings);
   const folder = resolved ? normalizePath(resolved) : "";
   const filePath = folder ? normalizePath(`${folder}/${fileName}`) : normalizePath(fileName);
 

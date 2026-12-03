@@ -1,8 +1,17 @@
-import { App, Modal, Notice, Plugin, Setting, TFile } from "obsidian";
+import { App, Modal, Notice, Plugin, Setting, TFile, TFolder } from "obsidian";
 import { CHANGELOG, ChangelogEntry, entriesSince } from "./changelog";
-import { resolveEmptyNoteSeed } from "./emptyNoteSeed";
+import { gatherContextFacts, type WorkspaceSeam } from "./contextFacts";
 import { parseIcs, parseOutlookText, MeetingEvent } from "./icalParser";
-import { createMeetingNote, overrideMeetingNote, resolveTargetFolder } from "./noteCreator";
+import {
+  createMeetingNote,
+  overrideMeetingNote,
+  resolveTargetFolder,
+} from "./noteCreator";
+import {
+  resolveModalContext,
+  type EntryPoint,
+  type ModalContext,
+} from "./modalContext";
 import {
   DEFAULT_SETTINGS,
   IcalMeetingNotesSettings,
@@ -13,10 +22,9 @@ import { WhatsNewModal } from "./whatsNewModal";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
-interface OverrideOptions {
-  overrideNote: TFile | null;
-  renameNote: boolean;
-}
+export type NoteAction =
+  | { mode: "create"; folder: string }
+  | { mode: "override"; file: TFile; rename: boolean };
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -38,57 +46,52 @@ function addMinutesToTime(hhmm: string, minutes: number): string {
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
+function basenameFromPath(path: string): string {
+  const leaf = path.split("/").pop() ?? path;
+  return leaf.replace(/\.md$/i, "");
+}
+
+function saveToLabelKey(
+  source: ModalContext["folderSource"]
+): "modal.save_to_active" | "modal.save_to" | "modal.save_to_selected" {
+  if (source === "active") return "modal.save_to_active";
+  if (source === "explicit") return "modal.save_to_selected";
+  return "modal.save_to";
+}
+
 // ── Drop Modal ─────────────────────────────────────────────────────────────
 
 class IcsDropModal extends Modal {
-  private onDrop: (e: DragEvent, opts: OverrideOptions) => void;
-  private onFilePicked: (file: File, opts: OverrideOptions) => void;
-  private onManualCreate: (event: MeetingEvent, opts: OverrideOptions) => void;
+  private onDrop: (e: DragEvent, action: NoteAction) => void;
+  private onFilePicked: (file: File, action: NoteAction) => void;
+  private onManualCreate: (event: MeetingEvent, action: NoteAction) => void;
   private settings: IcalMeetingNotesSettings;
-  private initialTab: "file" | "manual";
+  private ctx: ModalContext;
 
-  private activeFile: TFile | null = null;
   private overrideNote = false;
   private renameNote = false;
 
   constructor(
     app: App,
     settings: IcalMeetingNotesSettings,
-    onDrop: (e: DragEvent, opts: OverrideOptions) => void,
-    onFilePicked: (file: File, opts: OverrideOptions) => void,
-    onManualCreate: (event: MeetingEvent, opts: OverrideOptions) => void,
-    initialTab: "file" | "manual" = "file"
+    ctx: ModalContext,
+    onDrop: (e: DragEvent, action: NoteAction) => void,
+    onFilePicked: (file: File, action: NoteAction) => void,
+    onManualCreate: (event: MeetingEvent, action: NoteAction) => void
   ) {
     super(app);
     this.settings = settings;
+    this.ctx = ctx;
     this.onDrop = onDrop;
     this.onFilePicked = onFilePicked;
     this.onManualCreate = onManualCreate;
-    this.initialTab = initialTab;
+    this.overrideNote = ctx.seed.override;
+    this.renameNote = ctx.seed.rename;
   }
 
-  async onOpen() {
-    this.activeFile = this.app.workspace.getActiveFile();
-
-    // ── Empty-note seed (must resolve before any drop/create handler is wired) ──
-    let isEmpty = false;
-    if (this.activeFile && this.settings.emptyNoteOverrideBehavior !== "none") {
-      try {
-        const content = await this.app.vault.read(this.activeFile);
-        isEmpty = content.trim() === "";
-      } catch {
-        isEmpty = false;
-      }
-    }
-    const seed = resolveEmptyNoteSeed(
-      this.settings.emptyNoteOverrideBehavior,
-      isEmpty,
-      this.settings.overrideRenameDefault
-    );
-    this.overrideNote = seed.override;
-    this.renameNote = seed.rename;
-
+  onOpen() {
     const { contentEl } = this;
+    const seed = this.ctx.seed;
     contentEl.empty();
     contentEl.addClass("ical-modal");
 
@@ -123,7 +126,7 @@ class IcsDropModal extends Modal {
     });
 
     // Activate the initial tab if requested
-    if (this.initialTab === "manual") {
+    if (this.ctx.initialTab === "manual") {
       tabManual.addClass("ical-tab--active");
       tabFile.removeClass("ical-tab--active");
       panelManual.removeClass("ical-tab-panel--hidden");
@@ -132,13 +135,11 @@ class IcsDropModal extends Modal {
     }
 
     // ── Shared section ───────────────────────────────────────────────────
-    // Declare before the if-block so onChange closures can capture them.
     let saveToEl!: HTMLParagraphElement;
     let overrideLabelEl!: HTMLParagraphElement;
     let overrideLabelText!: HTMLSpanElement;
 
-    // Toggles first — initial values/visibility come from seed; onChange handles manual flips.
-    if (this.activeFile) {
+    if (this.ctx.overrideCandidatePath) {
       let renameRowContainer!: HTMLDivElement;
       let renameToggle!: { setValue: (v: boolean) => unknown };
 
@@ -174,12 +175,14 @@ class IcsDropModal extends Modal {
     }
 
     // Target note info below the toggles
-    const folder = resolveTargetFolder(this.app, this.settings);
-    const saveToKey = this.settings.useActiveFolder ? "modal.save_to_active" : "modal.save_to";
+    const saveToKey = saveToLabelKey(this.ctx.folderSource);
 
     saveToEl = contentEl.createEl("p", { cls: "ical-save-location" });
     saveToEl.createEl("span", { cls: "ical-save-location__label", text: t(saveToKey) });
-    saveToEl.createEl("span", { cls: "ical-save-location__value", text: folder || t("modal.vault_root") });
+    saveToEl.createEl("span", {
+      cls: "ical-save-location__value",
+      text: this.ctx.targetFolder || t("modal.vault_root"),
+    });
     if (seed.override) saveToEl.addClass("ical-hidden");
 
     overrideLabelEl = contentEl.createEl("p", { cls: "ical-save-location" });
@@ -190,7 +193,9 @@ class IcsDropModal extends Modal {
     );
     overrideLabelEl.createEl("span", {
       cls: "ical-save-location__value",
-      text: this.activeFile ? `${this.activeFile.basename}.md` : "",
+      text: this.ctx.overrideCandidatePath
+        ? `${basenameFromPath(this.ctx.overrideCandidatePath)}.md`
+        : "",
     });
   }
 
@@ -219,9 +224,9 @@ class IcsDropModal extends Modal {
     fileInput.addEventListener("change", () => {
       const file = fileInput.files?.[0];
       if (file) {
-        const opts = this.buildOpts();
+        const action = this.buildAction();
         this.close();
-        this.onFilePicked(file, opts);
+        this.onFilePicked(file, action);
       }
     });
 
@@ -241,9 +246,9 @@ class IcsDropModal extends Modal {
       e.preventDefault();
       e.stopPropagation();
       zone.removeClass("ical-drop-zone--over");
-      const opts = this.buildOpts();
+      const action = this.buildAction();
       this.close();
-      this.onDrop(e, opts);
+      this.onDrop(e, action);
     });
   }
 
@@ -307,19 +312,22 @@ class IcsDropModal extends Modal {
         location: "",
         meetingUrl: "",
       };
-      const opts = this.buildOpts();
+      const action = this.buildAction();
       this.close();
-      this.onManualCreate(event, opts);
+      this.onManualCreate(event, action);
     });
 
     return titleInput;
   }
 
-  private buildOpts(): OverrideOptions {
-    return {
-      overrideNote: this.overrideNote ? this.activeFile : null,
-      renameNote: this.renameNote,
-    };
+  private buildAction(): NoteAction {
+    if (this.overrideNote && this.ctx.overrideCandidatePath) {
+      const file = this.app.vault.getAbstractFileByPath(this.ctx.overrideCandidatePath);
+      if (file instanceof TFile) {
+        return { mode: "override", file, rename: this.renameNote };
+      }
+    }
+    return { mode: "create", folder: this.ctx.targetFolder };
   }
 
   onClose() {
@@ -331,6 +339,7 @@ class IcsDropModal extends Modal {
 
 export default class IcalMeetingNotesPlugin extends Plugin {
   settings!: IcalMeetingNotesSettings;
+  private opening = false;
 
   async onload() {
     await this.loadSettings();
@@ -338,21 +347,40 @@ export default class IcalMeetingNotesPlugin extends Plugin {
 
     if (this.settings.showRibbonIcon) {
       this.addRibbonIcon("calendar-plus", t("ribbon.tooltip"), () => {
-        this.openDropModal();
+        void this.openDropModal({ kind: "default", tab: "file" });
       });
     }
 
     this.addCommand({
       id: "import-ics-meeting-note",
       name: t("command.name"),
-      callback: () => this.openDropModal(),
+      callback: () => void this.openDropModal({ kind: "default", tab: "file" }),
     });
 
     this.addCommand({
       id: "new-quick-meeting-note",
       name: t("command.quick_name"),
-      callback: () => this.openDropModal("manual"),
+      callback: () => void this.openDropModal({ kind: "default", tab: "manual" }),
     });
+
+    this.registerEvent(
+      this.app.workspace.on("file-menu", (menu, file) => {
+        if (!this.settings.showFolderMenu) return;
+        if (!(file instanceof TFolder)) return;
+        menu.addItem((item) => {
+          item
+            .setTitle(t("menu.folder_import"))
+            .setIcon("calendar-plus")
+            .onClick(() => {
+              void this.openDropModal({
+                kind: "folder",
+                tab: "file",
+                folderPath: file.path,
+              });
+            });
+        });
+      })
+    );
 
     this.maybeShowWhatsNew();
   }
@@ -383,15 +411,39 @@ export default class IcalMeetingNotesPlugin extends Plugin {
     }).open();
   }
 
-  private openDropModal(initialTab: "file" | "manual" = "file") {
-    new IcsDropModal(
-      this.app,
-      this.settings,
-      (e, opts) => this.handleDrop(e, opts),
-      (file, opts) => this.readFileAsText(file, opts),
-      (event, opts) => void this.processEvent(event, opts),
-      initialTab
-    ).open();
+  private buildWorkspaceSeam(): WorkspaceSeam {
+    return {
+      getActiveFile: () => {
+        const f = this.app.workspace.getActiveFile();
+        if (!f) return null;
+        const parent = f.parent?.path;
+        return { path: f.path, parentPath: parent && parent !== "/" ? parent : "" };
+      },
+      readFile: async (path) => {
+        const f = this.app.vault.getAbstractFileByPath(path);
+        if (!(f instanceof TFile)) throw new Error(`Not a file: ${path}`);
+        return this.app.vault.cachedRead(f);
+      },
+    };
+  }
+
+  private async openDropModal(entry: EntryPoint = { kind: "default", tab: "file" }) {
+    if (this.opening) return;
+    this.opening = true;
+    try {
+      const facts = await gatherContextFacts(entry, this.buildWorkspaceSeam(), this.settings);
+      const ctx = resolveModalContext(entry, facts, this.settings);
+      new IcsDropModal(
+        this.app,
+        this.settings,
+        ctx,
+        (e, action) => this.handleDrop(e, action),
+        (file, action) => this.readFileAsText(file, action),
+        (event, action) => void this.processEvent(event, action)
+      ).open();
+    } finally {
+      this.opening = false;
+    }
   }
 
   /**
@@ -401,7 +453,7 @@ export default class IcalMeetingNotesPlugin extends Plugin {
    * 3. dataTransfer.getData("text/plain") — plain text that might be iCal
    * 4. dataTransfer.items with getAsFile() — alternative file accessor
    */
-  private handleDrop(e: DragEvent, opts: OverrideOptions) {
+  private handleDrop(e: DragEvent, action: NoteAction) {
     const dt = e.dataTransfer;
     if (!dt) {
       new Notice(t("notice.no_data"));
@@ -411,7 +463,7 @@ export default class IcalMeetingNotesPlugin extends Plugin {
     // 1. Files — standard .ics file drop (e.g. from Finder)
     for (const file of Array.from(dt.files)) {
       if (file.type === "text/calendar" || /\.(ics|ical)$/i.test(file.name) || file.size > 0) {
-        this.readFileAsText(file, opts);
+        this.readFileAsText(file, action);
         return;
       }
     }
@@ -421,7 +473,7 @@ export default class IcalMeetingNotesPlugin extends Plugin {
       if (item.kind === "file") {
         const file = item.getAsFile();
         if (file) {
-          this.readFileAsText(file, opts);
+          this.readFileAsText(file, action);
           return;
         }
       }
@@ -432,13 +484,13 @@ export default class IcalMeetingNotesPlugin extends Plugin {
       const text = dt.getData(mimeType);
       if (!text) continue;
       if (text.includes("BEGIN:VCALENDAR")) {
-        void this.processIcsContent(text, "dropped-event.ics", opts);
+        void this.processIcsContent(text, "dropped-event.ics", action);
         return;
       }
       // 4. Outlook for Mac plain-text summary (no BEGIN:VCALENDAR)
       const event = parseOutlookText(text);
       if (event) {
-        void this.processEvent(event, opts);
+        void this.processEvent(event, action);
         return;
       }
     }
@@ -446,17 +498,17 @@ export default class IcalMeetingNotesPlugin extends Plugin {
     new Notice(t("notice.no_calendar"));
   }
 
-  private readFileAsText(file: File, opts: OverrideOptions) {
+  private readFileAsText(file: File, action: NoteAction) {
     const reader = new FileReader();
     reader.onload = async (ev) => {
       const raw = ev.target?.result;
-      if (typeof raw === "string") await this.processIcsContent(raw, file.name, opts);
+      if (typeof raw === "string") await this.processIcsContent(raw, file.name, action);
     };
     reader.onerror = () => new Notice(t("notice.read_failed"));
     reader.readAsText(file, "utf-8");
   }
 
-  async processIcsContent(raw: string, sourceName: string, opts: OverrideOptions = { overrideNote: null, renameNote: false }) {
+  async processIcsContent(raw: string, sourceName: string, action?: NoteAction) {
     let event;
     try {
       event = parseIcs(raw);
@@ -465,16 +517,25 @@ export default class IcalMeetingNotesPlugin extends Plugin {
       console.error("iCal Meeting Notes parse error:", err);
       return;
     }
-    await this.processEvent(event, opts);
+    await this.processEvent(event, action);
   }
 
-  async processEvent(event: MeetingEvent, opts: OverrideOptions = { overrideNote: null, renameNote: false }) {
+  async processEvent(event: MeetingEvent, action?: NoteAction) {
+    const resolved: NoteAction =
+      action ?? { mode: "create", folder: resolveTargetFolder(this.app, this.settings) };
+
     let note;
     try {
-      if (opts.overrideNote) {
-        note = await overrideMeetingNote(this.app, event, this.settings, opts.overrideNote, opts.renameNote);
+      if (resolved.mode === "override") {
+        note = await overrideMeetingNote(
+          this.app,
+          event,
+          this.settings,
+          resolved.file,
+          resolved.rename
+        );
       } else {
-        note = await createMeetingNote(this.app, event, this.settings);
+        note = await createMeetingNote(this.app, event, this.settings, resolved.folder);
       }
     } catch (err) {
       new Notice(t("notice.create_failed", { err: String(err) }));
@@ -482,9 +543,12 @@ export default class IcalMeetingNotesPlugin extends Plugin {
       return;
     }
 
-    const noticeKey = opts.overrideNote
-      ? opts.renameNote ? "notice.note_overridden_renamed" : "notice.note_overridden"
-      : "notice.note_created";
+    const noticeKey =
+      resolved.mode === "override"
+        ? resolved.rename
+          ? "notice.note_overridden_renamed"
+          : "notice.note_overridden"
+        : "notice.note_created";
     new Notice(t(noticeKey, { name: note.basename }));
     if (this.settings.openAfterCreate) {
       const leaf = this.app.workspace.getLeaf(false);

@@ -39,6 +39,8 @@ export interface IcalMeetingNotesSettings {
   timeIncrement: 15 | 30 | 60;
   /** When false, the ribbon icon is not registered on plugin load. */
   showRibbonIcon: boolean;
+  /** When false, the folder context-menu item is not added. Takes effect on the next right-click. */
+  showFolderMenu: boolean;
   /**
    * Last plugin version for which the user dismissed What's New via
    * "Do not show again". Omitted on first install; not shown in the settings UI.
@@ -58,6 +60,7 @@ export const DEFAULT_SETTINGS: IcalMeetingNotesSettings = {
   emptyNoteOverrideBehavior: "none",
   timeIncrement: 30,
   showRibbonIcon: true,
+  showFolderMenu: true,
 };
 
 // ── Folder suggest ─────────────────────────────────────────────────────────
@@ -152,6 +155,16 @@ export class IcalMeetingNotesSettingTab extends PluginSettingTab {
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.showRibbonIcon).onChange(async (value) => {
           this.plugin.settings.showRibbonIcon = value;
+          await this.plugin.saveSettings();
+        })
+      );
+
+    new Setting(containerEl)
+      .setName(t("settings.show_folder_menu.name"))
+      .setDesc(t("settings.show_folder_menu.desc"))
+      .addToggle((toggle) =>
+        toggle.setValue(this.plugin.settings.showFolderMenu).onChange(async (value) => {
+          this.plugin.settings.showFolderMenu = value;
           await this.plugin.saveSettings();
         })
       );
