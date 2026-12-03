@@ -69,8 +69,24 @@ class IcsDropModal extends Modal {
 
   async onOpen() {
     this.activeFile = this.app.workspace.getActiveFile();
-    this.overrideNote = false;
-    this.renameNote = false;
+
+    // ── Empty-note seed (must resolve before any drop/create handler is wired) ──
+    let isEmpty = false;
+    if (this.activeFile && this.settings.emptyNoteOverrideBehavior !== "none") {
+      try {
+        const content = await this.app.vault.read(this.activeFile);
+        isEmpty = content.trim() === "";
+      } catch {
+        isEmpty = false;
+      }
+    }
+    const seed = resolveEmptyNoteSeed(
+      this.settings.emptyNoteOverrideBehavior,
+      isEmpty,
+      this.settings.overrideRenameDefault
+    );
+    this.overrideNote = seed.override;
+    this.renameNote = seed.rename;
 
     const { contentEl } = this;
     contentEl.empty();
@@ -114,24 +130,6 @@ class IcsDropModal extends Modal {
       panelFile.addClass("ical-tab-panel--hidden");
       window.setTimeout(() => manualTitleInput.focus(), 0);
     }
-
-    // ── Empty-note seed (await before painting toggles) ──────────────────
-    let isEmpty = false;
-    if (this.activeFile && this.settings.emptyNoteOverrideBehavior !== "none") {
-      try {
-        const content = await this.app.vault.read(this.activeFile);
-        isEmpty = content.trim() === "";
-      } catch {
-        isEmpty = false;
-      }
-    }
-    const seed = resolveEmptyNoteSeed(
-      this.settings.emptyNoteOverrideBehavior,
-      isEmpty,
-      this.settings.overrideRenameDefault
-    );
-    this.overrideNote = seed.override;
-    this.renameNote = seed.rename;
 
     // ── Shared section ───────────────────────────────────────────────────
     // Declare before the if-block so onChange closures can capture them.

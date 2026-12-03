@@ -108,7 +108,9 @@ an event. Bridges between iCal time representation and JavaScript Date.
 **Relationships:**
 
 - belongs to CalendarProperty (CalendarTime is the resolved value of date/time-typed CalendarProperty instances such as DTSTART and DTEND)
+
 ## Requirements
+
 ### Requirement: IcalMeetingNotesSettingsValidation
 
 The system SHALL validate IcalMeetingNotesSettings according to these rules:
@@ -320,14 +322,13 @@ The system SHALL tears down the modal dom by emptying the content element.
 
 ### Requirement: LoadPlugin
 
-The system SHALL loads persisted settings, registers the settings tab, adds the ribbon icon, and registers the import command.
+The system SHALL load persisted settings (including optional `lastSeenVersion`), register the settings tab, conditionally add the ribbon icon when enabled, register import commands, and open the What’s New modal when there are unseen changelog entries for the current plugin version.
 
 #### Scenario: PluginInitialisesSuccessfully
 <!-- openlore-test: tags=smoke (auto) -->
 - **GIVEN** The plugin is enabled in Obsidian
 - **WHEN** onload is called
-- **THEN** Settings are loaded, the ribbon icon is visible, and the 'import-ics-meeting-note' command is
-registered
+- **THEN** Settings are loaded, the ribbon icon is visible when enabled, import commands are registered, and What’s New is shown only when unseen changelog entries exist
 
 ### Requirement: LoadSettings
 
@@ -554,6 +555,49 @@ The system SHALL add a `showRibbonIcon` boolean field to `IcalMeetingNotesSettin
 #### Scenario: ToggleRenderedAtTopOfSettingsTab
 - **WHEN** the settings tab is opened
 - **THEN** a toggle labelled with i18n key `settings.show_ribbon.name` is the first control rendered, immediately after the section heading
+
+### Requirement: LastSeenVersionPersistence
+The system SHALL persist an optional `lastSeenVersion` string in the plugin data store alongside settings fields. The field MUST NOT appear in the settings UI. Loading plugin data MUST preserve a stored `lastSeenVersion` when present and leave it unset when absent.
+
+#### Scenario: LastSeenVersionRoundTrip
+- **GIVEN** `lastSeenVersion` was saved as `1.2.0`
+- **WHEN** plugin data is loaded on a subsequent start
+- **THEN** `lastSeenVersion` is `1.2.0`
+
+#### Scenario: AbsentLastSeenVersionOnFirstInstall
+- **GIVEN** no previously saved plugin data exists
+- **WHEN** plugin data is loaded
+- **THEN** `lastSeenVersion` is unset
+
+#### Scenario: NotShownInSettingsTab
+- **WHEN** the settings tab is rendered
+- **THEN** no control is shown for editing `lastSeenVersion` itself
+
+### Requirement: WhatsNewSettingsButton
+The settings UI SHALL render a button (with localised name and description) that opens the What’s New modal. The button MUST NOT change `lastSeenVersion` by itself; only modal dismiss actions may persist it.
+
+#### Scenario: ButtonVisibleInSettings
+- **WHEN** the settings tab is rendered
+- **THEN** a What’s New button is visible with localised label text
+
+#### Scenario: ButtonOpensModal
+- **WHEN** the user clicks the What’s New settings button
+- **THEN** the What’s New modal opens
+
+### Requirement: EmptyNoteOverrideBehaviorSetting
+The system SHALL include an `emptyNoteOverrideBehavior` field on `IcalMeetingNotesSettings` with type `"none" | "override" | "override-and-rename"` and default value `"none"`. The settings UI SHALL render a dropdown for this field with localised name, description, and one option label per value. The setting controls how the import modal seeds override/rename when the active note body is empty (see override-current-note EmptyNoteOverrideSeeding). It does not change behaviour for non-empty notes or for manually enabling override on a non-empty note.
+
+#### Scenario: DefaultIsNone
+- **WHEN** no stored value exists for `emptyNoteOverrideBehavior` (first install or missing key)
+- **THEN** `emptyNoteOverrideBehavior` is `"none"` after settings load
+
+#### Scenario: PersistsSelection
+- **WHEN** the user selects `override-and-rename` in the settings dropdown and settings are saved
+- **THEN** `emptyNoteOverrideBehavior` is `"override-and-rename"` on the next plugin load
+
+#### Scenario: DropdownRendered
+- **WHEN** the settings tab is displayed
+- **THEN** a dropdown labelled with the i18n key `settings.empty_note_override.name` is visible, with description `settings.empty_note_override.desc`, and options for `none`, `override`, and `override-and-rename` using the corresponding i18n option keys
 
 ## Sub-components
 

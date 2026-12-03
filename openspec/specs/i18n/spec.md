@@ -7,6 +7,7 @@
 Provides internationalization support by detecting the user's locale from Obsidian/browser context
 and returning translated strings for supported languages (en, fr, es) with optional variable
 interpolation.
+
 ## Requirements
 
 > `src/ts/i18n.ts`
@@ -116,6 +117,46 @@ The value of the existing key `command.name` SHALL be updated in all three local
 #### Scenario: UpdatedCommandNameShownInHotkeys
 - **WHEN** the user opens Obsidian Settings → Hotkeys
 - **THEN** the existing command displays "Open meeting note importer" in the active locale
+
+### Requirement: WhatsNewModalStrings
+The system SHALL add the following keys to all three locale files (en.json, fr.json, es.json). Keys SHALL follow the existing dot-notation naming convention.
+
+| Key | EN value |
+|-----|----------|
+| `whats_new.title` | `{{name}} — What's New` |
+| `whats_new.section_new` | `New` |
+| `whats_new.section_updated` | `Updated` |
+| `whats_new.do_not_show_again` | `Do not show again` |
+| `settings.whats_new.name` | `What's New` |
+| `settings.whats_new.desc` | `Review release notes for this plugin` |
+| `settings.whats_new.button` | `Show` |
+
+#### Scenario: WhatsNewKeysDefinedInEnglish
+- **WHEN** the plugin loads with the EN locale
+- **THEN** each `whats_new.*` key resolves to a non-empty string
+
+#### Scenario: WhatsNewKeysDefinedInAllLocales
+- **WHEN** the plugin loads with locale set to fr or es
+- **THEN** each `whats_new.*` key resolves to a non-empty string
+
+### Requirement: EmptyNoteOverrideBehaviorStrings
+The system SHALL add the following keys to all three locale files (en.json, fr.json, es.json):
+
+| Key | EN value |
+|-----|----------|
+| `settings.empty_note_override.name` | `When active note is empty` |
+| `settings.empty_note_override.desc` | `How the import modal should pre-set override options when the currently open note has no content` |
+| `settings.empty_note_override.option_none` | `Do nothing` |
+| `settings.empty_note_override.option_override` | `Pre-enable override` |
+| `settings.empty_note_override.option_override_and_rename` | `Pre-enable override and rename` |
+
+#### Scenario: EmptyNoteOverrideKeysPresent
+- **WHEN** any supported locale file is loaded
+- **THEN** all five `settings.empty_note_override.*` keys resolve to non-empty strings
+
+#### Scenario: EnglishOptionLabels
+- **WHEN** the active locale is English
+- **THEN** `settings.empty_note_override.option_none` is `Do nothing`, `option_override` is `Pre-enable override`, and `option_override_and_rename` is `Pre-enable override and rename`
 
 ## Technical Notes
 
