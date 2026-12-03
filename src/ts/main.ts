@@ -1,4 +1,5 @@
 import { App, Modal, Notice, Plugin, Setting, TFile } from "obsidian";
+import { CHANGELOG, ChangelogEntry, entriesSince } from "./changelog";
 import { parseIcs, parseOutlookText, MeetingEvent } from "./icalParser";
 import { createMeetingNote, overrideMeetingNote, resolveTargetFolder } from "./noteCreator";
 import {
@@ -7,6 +8,7 @@ import {
   IcalMeetingNotesSettingTab,
 } from "./settingsTab";
 import { t, locale } from "./i18n";
+import { WhatsNewModal } from "./whatsNewModal";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -328,6 +330,8 @@ export default class IcalMeetingNotesPlugin extends Plugin {
       name: t("command.quick_name"),
       callback: () => this.openDropModal("manual"),
     });
+
+    this.maybeShowWhatsNew();
   }
 
   async loadSettings() {
@@ -336,6 +340,24 @@ export default class IcalMeetingNotesPlugin extends Plugin {
 
   async saveSettings() {
     await this.saveData(this.settings);
+  }
+
+  /** Open What's New with the full bundled history (settings button). */
+  openWhatsNewFromSettings() {
+    this.openWhatsNewModal(entriesSince(undefined, CHANGELOG));
+  }
+
+  private maybeShowWhatsNew() {
+    const entries = entriesSince(this.settings.lastSeenVersion, CHANGELOG, this.manifest.version);
+    if (entries.length === 0) return;
+    this.openWhatsNewModal(entries);
+  }
+
+  private openWhatsNewModal(entries: ChangelogEntry[]) {
+    new WhatsNewModal(this.app, this.manifest.name, entries, async () => {
+      this.settings.lastSeenVersion = this.manifest.version;
+      await this.saveSettings();
+    }).open();
   }
 
   private openDropModal(initialTab: "file" | "manual" = "file") {

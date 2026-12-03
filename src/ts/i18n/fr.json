@@ -55,5 +55,12 @@
   "settings.time_increment.name": "Incrément de temps",
   "settings.time_increment.desc": "Durée par défaut pour les saisies manuelles et l'arrondi de l'heure de début",
   "settings.show_ribbon.name": "Afficher l'icône dans le ruban",
-  "settings.show_ribbon.desc": "Affiche l'icône de calendrier dans la barre de ruban. Prend effet après le rechargement d'Obsidian."
+  "settings.show_ribbon.desc": "Affiche l'icône de calendrier dans la barre de ruban. Prend effet après le rechargement d'Obsidian.",
+  "whats_new.title": "{{name}} — Nouveautés",
+  "whats_new.section_new": "Nouveau",
+  "whats_new.section_updated": "Mis à jour",
+  "whats_new.do_not_show_again": "Ne plus afficher",
+  "settings.whats_new.name": "Nouveautés",
+  "settings.whats_new.desc": "Consulter les notes de version de ce plugin",
+  "settings.whats_new.button": "Afficher"
 }

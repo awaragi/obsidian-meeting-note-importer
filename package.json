@@ -1,6 +1,6 @@
 {
   "name": "obsidian-meeting-note-importer",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Obsidian plugin: create meeting notes from dropped .ics files",
   "main": "main.js",
   "scripts": {
@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write src/ts",
     "test": "vitest run",
+    "changelog:check": "node scripts/validate-changelog.mjs",
     "release:prepare": "node scripts/version.mjs",
     "release": "node scripts/publish.mjs"
   },

@@ -31,6 +31,11 @@ export interface IcalMeetingNotesSettings {
   timeIncrement: 15 | 30 | 60;
   /** When false, the ribbon icon is not registered on plugin load. */
   showRibbonIcon: boolean;
+  /**
+   * Last plugin version for which the user dismissed What's New via
+   * "Do not show again". Omitted on first install; not shown in the settings UI.
+   */
+  lastSeenVersion?: string;
 }
 
 export const DEFAULT_SETTINGS: IcalMeetingNotesSettings = {
@@ -122,6 +127,15 @@ export class IcalMeetingNotesSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
     new Setting(containerEl).setName(t("settings.heading")).setHeading();
+
+    new Setting(containerEl)
+      .setName(t("settings.whats_new.name"))
+      .setDesc(t("settings.whats_new.desc"))
+      .addButton((btn) =>
+        btn.setButtonText(t("settings.whats_new.button")).onClick(() => {
+          this.plugin.openWhatsNewFromSettings();
+        })
+      );
 
     new Setting(containerEl)
       .setName(t("settings.show_ribbon.name"))

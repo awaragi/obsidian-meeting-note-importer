@@ -19,6 +19,9 @@ if (existingTag === tag) {
   process.exit(1);
 }
 
+console.log(`Checking changelog for ${tag}`);
+run(`npm run changelog:check`);
+
 console.log(`Tagging ${tag}`);
 run(`git push`);
 run(`git tag ${tag}`);

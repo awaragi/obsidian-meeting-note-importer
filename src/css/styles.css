@@ -217,3 +217,80 @@
   margin-top: 12px;
   width: 100%;
 }
+
+/* ── What's New modal ──────────────────────────────────────────────────────── */
+
+.modal.ical-whats-new-modal {
+  display: flex;
+  flex-direction: column;
+  max-height: min(80vh, 640px);
+}
+
+.modal.ical-whats-new-modal .modal-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ical-whats-new {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  gap: 0;
+}
+
+.ical-whats-new__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.ical-whats-new__footer {
+  flex-shrink: 0;
+  padding-top: 12px;
+  margin-top: 8px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.ical-whats-new__footer .setting-item {
+  border: none;
+  padding: 0;
+}
+
+.ical-whats-new__version {
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.ical-whats-new__version:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.ical-whats-new__version-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.ical-whats-new__section-heading {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ical-whats-new__description {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--text-normal);
+}
+
+.ical-whats-new__list {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
