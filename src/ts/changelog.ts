@@ -15,73 +15,66 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: "1.3.0",
     description: {
-      en: "See what’s new when the plugin updates — curated release notes in the app, with easy access from settings.",
-      fr: "Découvrez les nouveautés à chaque mise à jour : des notes de version directement dans l'application, également accessibles depuis les paramètres.",
-      es: "Descubre las novedades con cada actualización: notas de versión dentro de la aplicación, también accesibles desde los ajustes.",
+      en: "See what’s new when the plugin updates, and skip a step when importing into a blank note.",
+      fr: "Découvrez les nouveautés à chaque mise à jour, et gagnez une étape lorsque vous importez dans une note vide.",
+      es: "Descubre las novedades con cada actualización y ahórrate un paso al importar en una nota vacía.",
     },
     new: {
       en: [
-        "What’s New modal after an update (or on first run until dismissed)",
-        "Settings button to reopen the full release history anytime",
-        "Localized notes for English, French, and Spanish",
+        "A “What’s New” window appears after each update (and on first launch, until you choose “Do not show again”)",
+        "A button in settings to view the full release history at any time",
+        "Release notes in English, French, and Spanish",
+        "New setting to automatically turn on “Override current note” (and, optionally, renaming) when the open note is empty",
       ],
       fr: [
-        "Fenêtre « Nouveautés » affichée après une mise à jour (ou au premier lancement, jusqu'à ce que vous choisissiez « Ne plus afficher »)",
-        "Bouton dans les paramètres pour consulter à tout moment l'historique complet des versions",
-        "Notes disponibles en anglais, en français et en espagnol",
+        "Une fenêtre « Nouveautés » s'affiche après chaque mise à jour (et au premier lancement, jusqu'à ce que vous choisissiez « Ne plus afficher »)",
+        "Un bouton dans les paramètres pour consulter à tout moment l'historique complet des versions",
+        "Notes de version en anglais, en français et en espagnol",
+        "Nouveau paramètre pour activer automatiquement « Remplacer la note actuelle » (et, au choix, le renommage) quand la note ouverte est vide",
       ],
       es: [
-        "Ventana «Novedades» tras una actualización (o en el primer inicio, hasta que elijas «No volver a mostrar»)",
-        "Botón en los ajustes para consultar en cualquier momento el historial completo de versiones",
-        "Notas disponibles en inglés, francés y español",
+        "Una ventana «Novedades» aparece tras cada actualización (y en el primer inicio, hasta que elijas «No volver a mostrar»)",
+        "Un botón en los ajustes para consultar en cualquier momento el historial completo de versiones",
+        "Notas de versión en inglés, francés y español",
+        "Nuevo ajuste para activar automáticamente «Sobrescribir nota actual» (y, si quieres, el renombrado) cuando la nota abierta está vacía",
       ],
     },
-    updated: {
-      en: [
-        "Release process checks that curated notes exist for the version being tagged",
-      ],
-      fr: [
-        "La procédure de publication vérifie que des notes de version existent pour chaque nouvelle version",
-      ],
-      es: [
-        "El proceso de publicación comprueba que existan notas de versión para cada nueva versión",
-      ],
-    },
+    updated: { en: [], fr: [], es: [] },
   },
   {
     version: "1.2.1",
     description: {
-      en: "Compatibility and styling polish for Obsidian’s lint rules and pop-out windows.",
-      fr: "Améliorations de compatibilité et finitions visuelles, notamment pour les fenêtres détachées et le respect des règles de validation d'Obsidian.",
-      es: "Mejoras de compatibilidad y retoques visuales, sobre todo para las ventanas emergentes y el cumplimiento de las reglas de validación de Obsidian.",
+      en: "Small fixes for pop-out windows and visual tweaks to follow Obsidian’s guidelines.",
+      fr: "Petites corrections pour les fenêtres détachées et retouches visuelles pour suivre les recommandations d'Obsidian.",
+      es: "Pequeñas correcciones para las ventanas emergentes y retoques visuales para seguir las pautas de Obsidian.",
     },
     new: { en: [], fr: [], es: [] },
     updated: {
       en: [
-        "Timers use window.setTimeout for pop-out window compatibility",
-        "Hidden modal elements use a more specific CSS selector to satisfy Obsidian CSS lint",
+        "Works more reliably in pop-out windows",
+        "Style adjustments in the import window to follow Obsidian’s guidelines",
       ],
       fr: [
-        "Meilleur fonctionnement de l'extension dans les fenêtres détachées",
-        "Ajustement des styles de la fenêtre d'importation pour respecter les règles CSS d'Obsidian",
+        "Fonctionne de façon plus fiable dans les fenêtres détachées",
+        "Ajustements de style dans la fenêtre d'importation pour suivre les recommandations d'Obsidian",
       ],
       es: [
-        "Mejor funcionamiento del plugin en las ventanas emergentes",
-        "Ajuste de los estilos de la ventana de importación para cumplir las reglas CSS de Obsidian",
+        "Funciona de forma más fiable en las ventanas emergentes",
+        "Ajustes de estilo en la ventana de importación para seguir las pautas de Obsidian",
       ],
     },
   },
   {
     version: "1.2.0",
     description: {
-      en: "Create a meeting note without an invite — quick manual entry, a dedicated command, and optional ribbon control.",
+      en: "Create a meeting note without an invitation: quick manual entry, a dedicated command, and an optional ribbon icon.",
       fr: "Créez une note de réunion sans invitation : saisie rapide, commande dédiée et icône du ruban désormais facultative.",
       es: "Crea una nota de reunión sin invitación: entrada rápida, un comando dedicado y un icono del panel lateral ahora opcional.",
     },
     new: {
       en: [
-        "Quick/Manual Entry tab with title, date, and start/end times",
-        "“New quick meeting note” command that opens the modal on the manual tab",
+        "“Quick/Manual Entry” tab with title, date, and start and end times",
+        "“New quick meeting note” command that opens straight to the Quick/Manual Entry tab",
       ],
       fr: [
         "Onglet « Saisie rapide » avec titre, date et heures de début et de fin",
@@ -94,32 +87,32 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
     updated: {
       en: [
-        "Optional ribbon icon via a new settings toggle (takes effect after reload)",
-        "Manual entry defaults round to your configured time increment",
+        "New setting to hide the ribbon icon (takes effect after reloading Obsidian)",
+        "Suggested start and end times in quick entry are rounded to your chosen time increment",
       ],
       fr: [
-        "Nouvelle option pour masquer l'icône du ruban (prend effet après le rechargement d'Obsidian)",
-        "Les heures proposées en saisie rapide sont arrondies selon l'incrément de temps choisi",
+        "Nouveau paramètre pour masquer l'icône du ruban (prend effet après le rechargement d'Obsidian)",
+        "Les heures de début et de fin proposées en saisie rapide sont arrondies selon l'incrément de temps choisi",
       ],
       es: [
-        "Nueva opción para ocultar el icono del panel lateral (se aplica tras recargar Obsidian)",
-        "Las horas propuestas en la entrada rápida se redondean según el incremento de tiempo elegido",
+        "Nuevo ajuste para ocultar el icono del panel lateral (se aplica tras recargar Obsidian)",
+        "Las horas de inicio y fin propuestas en la entrada rápida se redondean según el incremento de tiempo elegido",
       ],
     },
   },
   {
     version: "1.1.1",
     description: {
-      en: "Clearer override labeling and a setting for the default rename toggle when replacing a note.",
-      fr: "Des libellés plus clairs lors du remplacement d'une note, et un nouveau paramètre pour activer le renommage par défaut.",
-      es: "Etiquetas más claras al sobrescribir una nota y un nuevo ajuste para activar el renombrado por defecto.",
+      en: "Clearer labels when overriding a note, plus a setting to rename it by default.",
+      fr: "Des libellés plus clairs lors du remplacement d'une note, et un paramètre pour la renommer par défaut.",
+      es: "Etiquetas más claras al sobrescribir una nota y un ajuste para renombrarla por defecto.",
     },
     new: {
       en: [
-        "Setting to turn “Also rename the note” on by default when overriding",
+        "Setting to turn on “Also rename the note accordingly” by default when overriding",
       ],
       fr: [
-        "Paramètre pour cocher d'office « Renommer aussi la note en conséquence » lors d'un remplacement",
+        "Paramètre pour activer par défaut « Renommer aussi la note en conséquence » lors d'un remplacement",
       ],
       es: [
         "Ajuste para activar por defecto «Renombrar también la nota en consecuencia» al sobrescribir",
@@ -127,37 +120,37 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
     updated: {
       en: [
-        "Override label switches between updating content and renaming based on the rename toggle",
-        "Save-location line spacing and Obsidian lint cleanups",
+        "The label now shows whether only the content is updated or the note is also renamed",
+        "Better spacing for the save location line, plus fixes to follow Obsidian’s guidelines",
       ],
       fr: [
         "Le libellé indique désormais si seul le contenu est mis à jour ou si la note est aussi renommée",
-        "Meilleur espacement de la ligne d'emplacement d'enregistrement et corrections pour respecter les règles d'Obsidian",
+        "Meilleur espacement de la ligne d'emplacement d'enregistrement, et corrections pour suivre les recommandations d'Obsidian",
       ],
       es: [
         "La etiqueta indica ahora si solo se actualiza el contenido o si la nota también se renombra",
-        "Mejor espaciado de la línea de ubicación de guardado y correcciones para cumplir las reglas de Obsidian",
+        "Mejor espaciado de la línea de ubicación de guardado y correcciones para seguir las pautas de Obsidian",
       ],
     },
   },
   {
     version: "1.1.0",
     description: {
-      en: "More control over note filenames and the option to replace the note you already have open.",
+      en: "More control over note filenames, and the option to replace the note you already have open.",
       fr: "Davantage de contrôle sur le nom des fichiers, et la possibilité de remplacer la note déjà ouverte.",
       es: "Más control sobre los nombres de archivo y la posibilidad de sobrescribir la nota que ya tienes abierta.",
     },
     new: {
       en: [
-        "Configurable note name template with {{date}}, {{title}}, times, and organizer",
-        "Override current note toggle in the import modal",
+        "Customizable note name template using the meeting date, title, times, and organizer",
+        "“Override current note” option in the import window",
       ],
       fr: [
-        "Modèle de nom de note personnalisable avec {{date}}, {{title}}, les heures et l'organisateur",
+        "Modèle de nom de note personnalisable à partir de la date, du titre, des heures et de l'organisateur de la réunion",
         "Option « Remplacer la note actuelle » dans la fenêtre d'importation",
       ],
       es: [
-        "Plantilla de nombre de nota personalizable con {{date}}, {{title}}, las horas y el organizador",
+        "Plantilla de nombre de nota personalizable con la fecha, el título, las horas y el organizador de la reunión",
         "Opción «Sobrescribir nota actual» en la ventana de importación",
       ],
     },

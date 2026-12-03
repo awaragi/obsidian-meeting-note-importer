@@ -10,6 +10,8 @@ import {
 import type IcalMeetingNotesPlugin from "./main";
 import { t } from "./i18n";
 
+export type EmptyNoteOverrideBehavior = "none" | "override" | "override-and-rename";
+
 export interface IcalMeetingNotesSettings {
   /** Vault folder path where created notes are saved. Empty = vault root. */
   notesFolder: string;
@@ -27,6 +29,12 @@ export interface IcalMeetingNotesSettings {
   openAfterCreate: boolean;
   /** When true, the rename toggle in the override modal initialises to ON by default. */
   overrideRenameDefault: boolean;
+  /**
+   * How the import modal seeds override/rename when the active note body is empty.
+   * `none` = no seeding; `override` = override ON (rename from overrideRenameDefault);
+   * `override-and-rename` = both ON.
+   */
+  emptyNoteOverrideBehavior: EmptyNoteOverrideBehavior;
   /** Default meeting duration in minutes for manual entry and start-time rounding. */
   timeIncrement: 15 | 30 | 60;
   /** When false, the ribbon icon is not registered on plugin load. */
@@ -47,6 +55,7 @@ export const DEFAULT_SETTINGS: IcalMeetingNotesSettings = {
   notesHeading: "## Invite Notes",
   openAfterCreate: true,
   overrideRenameDefault: false,
+  emptyNoteOverrideBehavior: "none",
   timeIncrement: 30,
   showRibbonIcon: true,
 };
@@ -264,6 +273,21 @@ export class IcalMeetingNotesSettingTab extends PluginSettingTab {
           await this.plugin.saveSettings();
         })
       );
+
+    new Setting(containerEl)
+      .setName(t("settings.empty_note_override.name"))
+      .setDesc(t("settings.empty_note_override.desc"))
+      .addDropdown((drop) => {
+        drop
+          .addOption("none", t("settings.empty_note_override.option_none"))
+          .addOption("override", t("settings.empty_note_override.option_override"))
+          .addOption("override-and-rename", t("settings.empty_note_override.option_override_and_rename"))
+          .setValue(this.plugin.settings.emptyNoteOverrideBehavior)
+          .onChange(async (value) => {
+            this.plugin.settings.emptyNoteOverrideBehavior = value as EmptyNoteOverrideBehavior;
+            await this.plugin.saveSettings();
+          });
+      });
 
     new Setting(containerEl)
       .setName(t("settings.time_increment.name"))

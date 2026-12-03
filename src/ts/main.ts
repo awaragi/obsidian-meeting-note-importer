@@ -1,5 +1,6 @@
 import { App, Modal, Notice, Plugin, Setting, TFile } from "obsidian";
 import { CHANGELOG, ChangelogEntry, entriesSince } from "./changelog";
+import { resolveEmptyNoteSeed } from "./emptyNoteSeed";
 import { parseIcs, parseOutlookText, MeetingEvent } from "./icalParser";
 import { createMeetingNote, overrideMeetingNote, resolveTargetFolder } from "./noteCreator";
 import {
@@ -66,7 +67,7 @@ class IcsDropModal extends Modal {
     this.initialTab = initialTab;
   }
 
-  onOpen() {
+  async onOpen() {
     this.activeFile = this.app.workspace.getActiveFile();
     this.overrideNote = false;
     this.renameNote = false;
@@ -114,13 +115,31 @@ class IcsDropModal extends Modal {
       window.setTimeout(() => manualTitleInput.focus(), 0);
     }
 
+    // ── Empty-note seed (await before painting toggles) ──────────────────
+    let isEmpty = false;
+    if (this.activeFile && this.settings.emptyNoteOverrideBehavior !== "none") {
+      try {
+        const content = await this.app.vault.read(this.activeFile);
+        isEmpty = content.trim() === "";
+      } catch {
+        isEmpty = false;
+      }
+    }
+    const seed = resolveEmptyNoteSeed(
+      this.settings.emptyNoteOverrideBehavior,
+      isEmpty,
+      this.settings.overrideRenameDefault
+    );
+    this.overrideNote = seed.override;
+    this.renameNote = seed.rename;
+
     // ── Shared section ───────────────────────────────────────────────────
     // Declare before the if-block so onChange closures can capture them.
     let saveToEl!: HTMLParagraphElement;
     let overrideLabelEl!: HTMLParagraphElement;
     let overrideLabelText!: HTMLSpanElement;
 
-    // Toggles first
+    // Toggles first — initial values/visibility come from seed; onChange handles manual flips.
     if (this.activeFile) {
       let renameRowContainer!: HTMLDivElement;
       let renameToggle!: { setValue: (v: boolean) => unknown };
@@ -128,7 +147,8 @@ class IcsDropModal extends Modal {
       new Setting(contentEl)
         .setName(t("modal.override_toggle"))
         .addToggle((toggle) => {
-          toggle.setValue(false).onChange((val) => {
+          toggle.setValue(seed.override).onChange((val) => {
+            // Manual flip: rename always re-seeds from overrideRenameDefault (not empty-note force).
             this.overrideNote = val;
             saveToEl.toggleClass("ical-hidden", val);
             overrideLabelEl.toggleClass("ical-hidden", !val);
@@ -136,17 +156,19 @@ class IcsDropModal extends Modal {
             const seedRename = val ? this.settings.overrideRenameDefault : false;
             this.renameNote = seedRename;
             renameToggle.setValue(seedRename);
-            overrideLabelText.setText(seedRename ? t("modal.override_rename_label") : t("modal.override_content_label"));
+            overrideLabelText.setText(
+              seedRename ? t("modal.override_rename_label") : t("modal.override_content_label")
+            );
           });
         });
 
       renameRowContainer = contentEl.createDiv();
-      renameRowContainer.addClass("ical-hidden");
+      if (!seed.override) renameRowContainer.addClass("ical-hidden");
       new Setting(renameRowContainer)
         .setName(t("modal.rename_toggle"))
         .addToggle((toggle) => {
           renameToggle = toggle;
-          toggle.setValue(false).onChange((val) => {
+          toggle.setValue(seed.rename).onChange((val) => {
             this.renameNote = val;
             overrideLabelText.setText(val ? t("modal.override_rename_label") : t("modal.override_content_label"));
           });
@@ -160,11 +182,14 @@ class IcsDropModal extends Modal {
     saveToEl = contentEl.createEl("p", { cls: "ical-save-location" });
     saveToEl.createEl("span", { cls: "ical-save-location__label", text: t(saveToKey) });
     saveToEl.createEl("span", { cls: "ical-save-location__value", text: folder || t("modal.vault_root") });
+    if (seed.override) saveToEl.addClass("ical-hidden");
 
     overrideLabelEl = contentEl.createEl("p", { cls: "ical-save-location" });
-    overrideLabelEl.addClass("ical-hidden");
+    if (!seed.override) overrideLabelEl.addClass("ical-hidden");
     overrideLabelText = overrideLabelEl.createEl("span", { cls: "ical-save-location__label" });
-    overrideLabelText.setText(t("modal.override_content_label"));
+    overrideLabelText.setText(
+      seed.rename ? t("modal.override_rename_label") : t("modal.override_content_label")
+    );
     overrideLabelEl.createEl("span", {
       cls: "ical-save-location__value",
       text: this.activeFile ? `${this.activeFile.basename}.md` : "",
