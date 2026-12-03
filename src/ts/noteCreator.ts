@@ -3,6 +3,7 @@ import { MeetingEvent } from "./icalParser";
 import { IcalMeetingNotesSettings } from "./settingsTab";
 import { t } from "./i18n";
 import { resolveNoteName } from "./noteNameResolver";
+import { fillNoteTemplate } from "./noteTemplateFiller";
 import { resolveFolder } from "./modalContext";
 
 const BUILTIN_TEMPLATE = `---
@@ -103,7 +104,7 @@ export async function overrideMeetingNote(
     if (tf instanceof TFile) raw = await app.vault.read(tf);
   }
 
-  let content = raw.replace(/\{\{date\}\}/g, event.date).replace(/\{\{title\}\}/g, event.title);
+  let content = fillNoteTemplate(raw, event);
 
   const attendeesBlock = buildAttendeesBlock(event);
   if (attendeesBlock)
@@ -162,7 +163,7 @@ export async function createMeetingNote(
   }
 
   // Simple search-and-replace — same {{placeholder}} syntax as Obsidian Templates
-  let content = raw.replace(/\{\{date\}\}/g, event.date).replace(/\{\{title\}\}/g, event.title);
+  let content = fillNoteTemplate(raw, event);
 
   const attendeesBlock = buildAttendeesBlock(event);
   if (attendeesBlock)

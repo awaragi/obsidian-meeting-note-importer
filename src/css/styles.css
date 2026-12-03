@@ -294,3 +294,37 @@
   margin: 0.25rem 0 0;
   padding-left: 1.25rem;
 }
+
+.ical-instance-select__hint {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+}
+
+.ical-instance-select__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  padding: 4px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+
+.ical-instance-select__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.ical-instance-select__row:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.ical-instance-select__label {
+  flex: 1;
+}

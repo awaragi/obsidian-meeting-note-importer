@@ -614,6 +614,14 @@ The system SHALL include an `emptyNoteOverrideBehavior` field on `IcalMeetingNot
 - **WHEN** the settings tab is displayed
 - **THEN** a dropdown labelled with the i18n key `settings.empty_note_override.name` is visible, with description `settings.empty_note_override.desc`, and options for `none`, `override`, and `override-and-rename` using the corresponding i18n option keys
 
+### Requirement: Template file setting documents body placeholders
+
+The settings UI template-file description SHALL document that the note body template supports `{{date}}`, `{{title}}`, `{{startTime}}`, `{{endTime}}`, `{{organizer}}`, `{{location}}`, `{{meetingUrl}}`, `{{description}}`, and `{{attendees}}` placeholders.
+
+#### Scenario: TemplateSettingDescListsBodyPlaceholders
+- **WHEN** the user views the Template file setting
+- **THEN** the description text mentions `{{startTime}}`, `{{endTime}}`, `{{organizer}}`, `{{location}}`, `{{meetingUrl}}`, `{{description}}`, and `{{attendees}}` in addition to `{{date}}` and `{{title}}`
+
 ## Sub-components
 
 > `IcsDropModal` is an orchestrator. Each sub-component below implements one logical block.

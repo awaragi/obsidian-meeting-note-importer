@@ -152,15 +152,8 @@ export function parseOutlookText(text: string): MeetingEvent | null {
   };
 }
 
-export function parseIcs(raw: string): MeetingEvent {
-  if (!raw || raw.trim().length === 0) throw new Error("ICS file is empty.");
-
-  const jcal = ICAL.parse(raw);
-  const comp = new ICAL.Component(jcal);
-  const vevent = comp.getFirstSubcomponent("vevent");
-
-  if (!vevent) throw new Error("No VEVENT found in the iCal file.");
-
+/** Build a MeetingEvent from a single VEVENT component. */
+export function meetingEventFromVevent(vevent: InstanceType<typeof ICAL.Component>): MeetingEvent {
   const title = (vevent.getFirstPropertyValue("summary") as string | null) ?? "Untitled Meeting";
 
   const dtstart = vevent.getFirstProperty("dtstart")?.getFirstValue() as
@@ -214,4 +207,24 @@ export function parseIcs(raw: string): MeetingEvent {
     location,
     meetingUrl,
   };
+}
+
+export function formatIcalDate(dateTime: InstanceType<typeof ICAL.Time>): string {
+  return formatDate(dateTime);
+}
+
+export function formatIcalTime(dateTime: InstanceType<typeof ICAL.Time>): string {
+  return formatTime(dateTime);
+}
+
+export function parseIcs(raw: string): MeetingEvent {
+  if (!raw || raw.trim().length === 0) throw new Error("ICS file is empty.");
+
+  const jcal = ICAL.parse(raw);
+  const comp = new ICAL.Component(jcal);
+  const vevent = comp.getFirstSubcomponent("vevent");
+
+  if (!vevent) throw new Error("No VEVENT found in the iCal file.");
+
+  return meetingEventFromVevent(vevent);
 }

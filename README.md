@@ -10,7 +10,7 @@ An Obsidian plugin that creates structured meeting notes from calendar invites �
 - **Quick/manual entry** — create a note by typing a title and picking a date and time, no file needed
 - Populates title, date, attendees, organizer, location, meeting URL, and description automatically
 - Skips duplicate notes — if a note for that meeting already exists it is returned without overwriting
-- Supports a custom Obsidian template with `{{date}}` and `{{title}}` placeholders
+- Supports a custom Obsidian template with `{{date}}`, `{{title}}`, `{{startTime}}`, `{{endTime}}`, `{{organizer}}`, `{{location}}`, `{{meetingUrl}}`, `{{description}}`, and `{{attendees}}` placeholders
 - Configurable note name template with `{{date}}`, `{{title}}`, `{{startTime}}`, `{{endTime}}`, and `{{organizer}}` placeholders
 - **Override current note** — when a file is open, optionally write the meeting content into that file instead of creating a new one; a secondary toggle also renames the file to match the meeting
 - Configurable target folder and heading names for attendees and notes sections
@@ -70,7 +70,7 @@ tags:
 | Show ribbon icon | On | Show the calendar icon in the ribbon bar. Change takes effect after reloading Obsidian. |
 | Save in active folder | On | Save the note in the folder of the currently open file |
 | Fallback notes folder | _(vault root)_ | Folder used when active-folder is off, or no file is open |
-| Template file | _(built-in)_ | Path to a custom Obsidian template |
+| Template file | _(built-in)_ | Path to a custom Obsidian template — supports `{{date}}`, `{{title}}`, `{{startTime}}`, `{{endTime}}`, `{{organizer}}`, `{{location}}`, `{{meetingUrl}}`, `{{description}}`, `{{attendees}}` |
 | Note name template | `{{date}} - {{title}}` | Filename template — supports `{{date}}`, `{{title}}`, `{{startTime}}`, `{{endTime}}`, `{{organizer}}` |
 | Attendees heading | `## Attendees` | Heading under which attendees are injected |
 | Notes heading | `## Invite Notes` | Heading under which the meeting URL and description are injected |

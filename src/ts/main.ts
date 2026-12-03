@@ -1,7 +1,9 @@
 import { App, Modal, Notice, Plugin, Setting, TFile, TFolder } from "obsidian";
 import { CHANGELOG, ChangelogEntry, entriesSince } from "./changelog";
 import { gatherContextFacts, type WorkspaceSeam } from "./contextFacts";
-import { parseIcs, parseOutlookText, MeetingEvent } from "./icalParser";
+import { parseOutlookText, MeetingEvent } from "./icalParser";
+import { applySeriesInstance, resolveIcsImport } from "./icsSeries";
+import { chooseSeriesInstance } from "./instanceSelectModal";
 import {
   createMeetingNote,
   overrideMeetingNote,
@@ -537,15 +539,29 @@ export default class IcalMeetingNotesPlugin extends Plugin {
   }
 
   async processIcsContent(raw: string, sourceName: string, action?: NoteAction) {
-    let event;
+    let resolution;
     try {
-      event = parseIcs(raw);
+      resolution = resolveIcsImport(raw);
     } catch (err) {
       new Notice(t("notice.parse_failed", { name: sourceName, err: String(err) }));
       console.error("iCal Meeting Notes parse error:", err);
       return;
     }
-    await this.processEvent(event, action);
+
+    if (resolution.kind === "event") {
+      await this.processEvent(resolution.event, action);
+      return;
+    }
+
+    const chosen = await chooseSeriesInstance(
+      this.app,
+      resolution.base.title,
+      resolution.instances,
+      resolution.suggestedIndex
+    );
+    if (!chosen) return;
+
+    await this.processEvent(applySeriesInstance(resolution.base, chosen), action);
   }
 
   async processEvent(event: MeetingEvent, action?: NoteAction) {

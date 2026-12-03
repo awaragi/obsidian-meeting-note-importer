@@ -13,6 +13,33 @@ export interface ChangelogEntry {
 /** Newest first. Backfill from 1.1.0. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.4.1",
+    description: {
+      en: "Richer note templates, and a fix for recurring .ics imports that used the series start date instead of the meeting you meant.",
+      fr: "Modèles de note plus riches, et correction des imports .ics récurrents qui prenaient la date de début de série au lieu de l'occurrence voulue.",
+      es: "Plantillas de nota más completas, y corrección de imports .ics recurrentes que usaban la fecha de inicio de la serie en lugar de la ocurrencia deseada.",
+    },
+    new: {
+      en: [
+        "Custom note templates now support {{startTime}}, {{endTime}}, {{organizer}}, {{location}}, {{meetingUrl}}, {{description}}, and {{attendees}} (in addition to {{date}} and {{title}})",
+        "When you import a recurring .ics series, choose which occurrence to use — the closest to the file’s timestamp is suggested",
+      ],
+      fr: [
+        "Les modèles de note personnalisés prennent désormais en charge {{startTime}}, {{endTime}}, {{organizer}}, {{location}}, {{meetingUrl}}, {{description}} et {{attendees}} (en plus de {{date}} et {{title}})",
+        "Lors de l'import d'une série .ics récurrente, choisissez l'occurrence — celle la plus proche de l'horodatage du fichier est proposée",
+      ],
+      es: [
+        "Las plantillas de nota personalizadas ahora admiten {{startTime}}, {{endTime}}, {{organizer}}, {{location}}, {{meetingUrl}}, {{description}} y {{attendees}} (además de {{date}} y {{title}})",
+        "Al importar una serie .ics recurrente, elige qué ocurrencia usar — se sugiere la más cercana a la marca de tiempo del archivo",
+      ],
+    },
+    updated: {
+      en: [],
+      fr: [],
+      es: [],
+    },
+  },
+  {
     version: "1.4.0",
     description: {
       en: "Create a meeting note straight from a folder’s right-click menu, including in Notebook Navigator.",
