@@ -12,7 +12,7 @@ be renamed to the computed note name in the same operation.
 > `src/ts/main.ts`
 
 ### Requirement: OverrideToggleVisibility
-The import modal SHALL display an "Override current note" toggle if and only if `app.workspace.getActiveFile()` returns a non-null value at the time `onOpen()` is called. Unless empty-note seeding applies (see EmptyNoteOverrideSeeding), the toggle SHALL default to OFF on every modal open.
+The import modal SHALL display an "Override current note" toggle if and only if a file is active in the workspace when the modal is opened and the modal was not opened from a folder context menu item. Unless empty-note seeding applies (see EmptyNoteOverrideSeeding), the toggle SHALL default to OFF on every modal open. The toggle SHALL be visible with its seeded value as soon as the modal is displayed, not after a delay.
 
 #### Scenario: ActiveFileExists
 - **WHEN** the import modal opens and the workspace has an active file whose body is not empty (or `emptyNoteOverrideBehavior` is `none`)
@@ -21,6 +21,14 @@ The import modal SHALL display an "Override current note" toggle if and only if 
 #### Scenario: NoActiveFile
 - **WHEN** the import modal opens and no file is active in the workspace
 - **THEN** the "Override current note" toggle is not rendered
+
+#### Scenario: OpenedFromFolderMenu
+- **WHEN** the import modal is opened from a folder context menu item while a file is active
+- **THEN** the "Override current note" toggle is not rendered
+
+#### Scenario: ToggleRenderedWithModal
+- **WHEN** the import modal is displayed with an active file
+- **THEN** the toggles and the save-location line are present in the first rendered frame of the modal, with their seeded values
 
 ### Requirement: OverrideToggleSaveTo
 When the "Override current note" toggle is OFF, the modal SHALL show the "Save to: <folder>" indicator. When the toggle is ON, that indicator SHALL be replaced with a context-sensitive label whose text depends on the rename toggle state:
@@ -69,22 +77,22 @@ The modal SHALL display a secondary "Also rename the note accordingly" toggle if
 - **THEN** the rename toggle is reset to OFF
 
 ### Requirement: OverrideOptionsPassedToCallback
-When the user drops or picks a file, the modal SHALL pass the current toggle state as an `OverrideOptions` object `{ overrideNote: TFile | null, renameNote: boolean }` to the `onDrop` / `onFilePicked` callbacks before closing.
+When the user drops or picks a file, or submits the quick-entry form, the modal SHALL close and pass an explicit action describing the result: either "create a new note in the resolved folder" or "override the active file, with or without rename".
 
 #### Scenario: OverrideOffCallbackOptions
 - **WHEN** a file is dropped with the override toggle OFF
-- **THEN** the callback receives `{ overrideNote: null, renameNote: false }`
+- **THEN** the callback receives a create action targeting the folder shown on the save-location line
 
 #### Scenario: OverrideOnNoRenameCallbackOptions
 - **WHEN** a file is dropped with the override toggle ON and rename toggle OFF
-- **THEN** the callback receives `{ overrideNote: <activeFile>, renameNote: false }`
+- **THEN** the callback receives an override action for the active file with rename off
 
 #### Scenario: OverrideOnWithRenameCallbackOptions
 - **WHEN** a file is dropped with both toggles ON
-- **THEN** the callback receives `{ overrideNote: <activeFile>, renameNote: true }`
+- **THEN** the callback receives an override action for the active file with rename on
 
 ### Requirement: EmptyNoteOverrideSeeding
-When the import modal opens with an active file, the system SHALL determine whether the active file body is empty after trimming leading/trailing whitespace. If the body is empty, the system SHALL seed the override and rename toggles according to `settings.emptyNoteOverrideBehavior`:
+When the import modal is opened with an active file (and not from a folder context menu item), the system SHALL determine, before the modal is displayed, whether the active file body is empty after trimming leading/trailing whitespace. If the body is empty, the system SHALL seed the override and rename toggles according to `settings.emptyNoteOverrideBehavior`:
 - `none`: override OFF, rename OFF (same as non-empty)
 - `override`: override ON; rename initialised to `settings.overrideRenameDefault`
 - `override-and-rename`: override ON and rename ON
@@ -122,3 +130,7 @@ If the body is not empty, no empty-note seeding applies (override OFF). If readi
 #### Scenario: ManualReenableUsesRenameDefault
 - **WHEN** the modal opened with `override-and-rename` seeding (override and rename ON), the user turns override OFF, then turns override ON again, and `overrideRenameDefault` is `false`
 - **THEN** rename initialises to OFF
+
+#### Scenario: NoSeedingFromFolderMenu
+- **WHEN** the modal is opened from a folder context menu item while the active note is empty and `emptyNoteOverrideBehavior` is `override`
+- **THEN** no seeding applies and the override toggle is not shown

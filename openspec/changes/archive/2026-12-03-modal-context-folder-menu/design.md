@@ -74,6 +74,14 @@ One item rather than two: it matches the ribbon icon, keeps the folder menu uncl
 
 Unlike `showRibbonIcon`, which gates `addRibbonIcon` in `onload` and needs a reload, `showFolderMenu` is read each time the menu is built. Always registering the handler and checking the setting inside it makes the toggle take effect on the next right-click. Alternative considered: register the handler only when enabled, mirroring the ribbon. Rejected: it would force a reload for no benefit, since checking a boolean per menu open costs nothing.
 
+### D9. Notebook Navigator soft integration
+
+Notebook Navigator does not use Obsidian's `file-menu`; it exposes `app.plugins.plugins["notebook-navigator"].api.menus.registerFolderMenu`. Register the same folder action there when the API exists. Dispose the registration via `this.register(dispose)`.
+
+Load order: try registration in `onload`, again on `workspace.onLayoutReady`, and with a short retry window (a few delayed attempts over ~2s) so a later-loading Notebook Navigator is still hooked during vault startup. If the user enables Notebook Navigator only after our plugin is already running and the retries have finished, a plugin reload is required — acceptable for a soft dependency. Do not add a hard dependency in `manifest.json`.
+
+Empty list-pane menus (right-click in the file list, not on a file) are out of scope: Notebook Navigator does not call `applyFolderMenuExtensions` for those menus, and we do not patch Obsidian's `Menu` to inject items.
+
 ### D7. Re-entrancy guard
 
 Because `openDropModal` now awaits before `.open()`, a double-press of a hotkey could open two modals. A plugin-level `opening` flag ignores a second call while one is in flight.

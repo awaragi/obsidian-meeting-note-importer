@@ -556,6 +556,21 @@ The system SHALL add a `showRibbonIcon` boolean field to `IcalMeetingNotesSettin
 - **WHEN** the settings tab is opened
 - **THEN** a toggle labelled with i18n key `settings.show_ribbon.name` is the first control rendered, immediately after the section heading
 
+### Requirement: ShowFolderMenuSetting
+The system SHALL add a `showFolderMenu` boolean field to `IcalMeetingNotesSettings` with a default value of `true`. The settings UI SHALL render a toggle for this field with localised name and description, immediately after the "Show ribbon icon" toggle. The value SHALL be persisted when changed.
+
+#### Scenario: DefaultIsTrue
+- **WHEN** no stored value exists for `showFolderMenu` (first install or missing key)
+- **THEN** the field resolves to `true` via `DEFAULT_SETTINGS` merge
+
+#### Scenario: PersistsSelection
+- **WHEN** the user turns the "Show folder menu item" toggle off and settings are saved
+- **THEN** `showFolderMenu` is `false` on the next plugin load
+
+#### Scenario: ToggleRenderedAfterRibbonToggle
+- **WHEN** the settings tab is displayed
+- **THEN** a toggle labelled with i18n key `settings.show_folder_menu.name`, with description `settings.show_folder_menu.desc`, is rendered immediately after the `settings.show_ribbon.name` toggle
+
 ### Requirement: LastSeenVersionPersistence
 The system SHALL persist an optional `lastSeenVersion` string in the plugin data store alongside settings fields. The field MUST NOT appear in the settings UI. Loading plugin data MUST preserve a stored `lastSeenVersion` when present and leave it unset when absent.
 

@@ -37,7 +37,7 @@
 
 - [x] 7.1 Add `menu.folder_import`, `modal.save_to_selected`, `settings.show_folder_menu.name`, and `settings.show_folder_menu.desc` to `en.json`, `fr.json`, and `es.json` — verify all four keys exist with non-empty values in each locale
 - [x] 7.2 Add `showFolderMenu: boolean` (default `true`) to `IcalMeetingNotesSettings` and `DEFAULT_SETTINGS`, and render its toggle immediately after the "Show ribbon icon" toggle, persisting on change — verify the settings tab shows the toggle in that position and the value survives a plugin reload
-- [x] 7.3 Register the `file-menu` handler unconditionally with `registerEvent`; inside it, add the single "Create/import meeting note" item (`calendar-plus` icon) only when `showFolderMenu` is true and the target is a `TFolder`, calling `openDropModal({ kind: "folder", tab: "file", folderPath })` (design D6, D8) — verify right-clicking a folder shows the item, a file does not, and turning the setting off hides it on the next right-click without reloading
+- [x] 7.3 Register the `file-menu` handler unconditionally with `registerEvent`; inside it, add the single "New/Import meeting note" item (`calendar-plus` icon) only when `showFolderMenu` is true and the target is a `TFolder`, calling `openDropModal({ kind: "folder", tab: "file", folderPath })` (design D6, D8) — verify right-clicking a folder shows the item, a file does not, and turning the setting off hides it on the next right-click without reloading
 - [x] 7.4 Map `folderSource: "explicit"` to the `modal.save_to_selected` label and confirm the modal hides the override toggles when there is no candidate — verify opening from a folder shows "Save to selected folder" with the clicked path and no toggles
 - [x] 7.5 Run the quality gate `npm run typecheck && npm run lint && npm run test && npm run build` — verify all four pass
 
@@ -45,11 +45,16 @@
 
 - [x] 8.1 Deploy with `npm run dev:deploy` and manually verify: the folder item opens the file tab; the note is created in the clicked folder (subfolder and vault root) with and without a note open, from both the file tab and the quick-entry tab; with an empty active note and `override-and-rename`, the active note is untouched; the "Show folder menu item" toggle hides and shows the item without a reload; ribbon and commands still behave as in Group 5 — verify the user confirms
 
-## 9. Release preparation for 1.4.0
+## 9. Notebook Navigator folder menu
 
-- [ ] 9.1 Bump the version with `node scripts/version.mjs minor` — verify `package.json` and `manifest.json` both read `1.4.0`
-- [ ] 9.2 Add a 1.4.0 entry at the top of `CHANGELOG` in `src/ts/changelog.ts` with `description`, `new` ("Create/import meeting note" on folders, and the setting to hide it), and `updated` (import window options appear immediately; the note is always saved where the window says), each in `en`, `fr`, and `es` — verify `npm run changelog:check` passes
-- [ ] 9.3 Run the full release gate `npm run typecheck && npm run lint && npm run test && npm run build && npm run changelog:check` — verify all pass
+- [x] 9.1 Add a small helper that soft-registers the folder action via `notebook-navigator` `menus.registerFolderMenu`, respecting `showFolderMenu` and calling `openDropModal({ kind: "folder", ... })` — verify with a unit test that registration is a no-op when the API is missing and that the callback adds an item when present
+- [x] 9.2 Wire the helper from `onload` with layout-ready and short startup retries (design D9); update the show-folder-menu setting description in en/fr/es to mention Notebook Navigator — verify typecheck/lint/test/build pass and a manual right-click in Notebook Navigator shows the item
+
+## 10. Release preparation for 1.4.0
+
+- [x] 10.1 Bump the version with `node scripts/version.mjs minor` — verify `package.json` and `manifest.json` both read `1.4.0` (skip if already bumped)
+- [x] 10.2 Add a 1.4.0 entry at the top of `CHANGELOG` in `src/ts/changelog.ts` with `description`, `new` ("New/Import meeting note" on folders in the file explorer and Notebook Navigator, and the setting to hide it), and `updated` (import window options appear immediately; the note is always saved where the window says), each in `en`, `fr`, and `es` — verify `npm run changelog:check` passes
+- [x] 10.3 Run the full release gate `npm run typecheck && npm run lint && npm run test && npm run build && npm run changelog:check` — verify all pass
 
 ## Workflow follow-up
 

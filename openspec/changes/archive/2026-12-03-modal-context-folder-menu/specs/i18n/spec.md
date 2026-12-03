@@ -7,10 +7,10 @@ The system SHALL add the following keys to all three locale files (en.json, fr.j
 
 | Key | EN value |
 |-----|----------|
-| `menu.folder_import` | `Create/import meeting note` |
+| `menu.folder_import` | `New/Import meeting note` |
 | `modal.save_to_selected` | `Save to selected folder` |
 | `settings.show_folder_menu.name` | `Show folder menu item` |
-| `settings.show_folder_menu.desc` | `Add "Create/import meeting note" to the right-click menu of folders in the file explorer.` |
+| `settings.show_folder_menu.desc` | `Add "New/Import meeting note" to the right-click menu of folders in the file explorer and in Notebook Navigator when that plugin is installed.` |
 
 #### Scenario: FolderMenuKeysPresent
 - **WHEN** any supported locale file is loaded
@@ -18,4 +18,4 @@ The system SHALL add the following keys to all three locale files (en.json, fr.j
 
 #### Scenario: EnglishFolderMenuLabels
 - **WHEN** the active locale is English
-- **THEN** `menu.folder_import` is `Create/import meeting note`, `modal.save_to_selected` is `Save to selected folder`, and `settings.show_folder_menu.name` is `Show folder menu item`
+- **THEN** `menu.folder_import` is `New/Import meeting note`, `modal.save_to_selected` is `Save to selected folder`, and `settings.show_folder_menu.name` is `Show folder menu item`

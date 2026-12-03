@@ -13,6 +13,45 @@ export interface ChangelogEntry {
 /** Newest first. Backfill from 1.1.0. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.4.0",
+    description: {
+      en: "Create a meeting note straight from a folder’s right-click menu, including in Notebook Navigator.",
+      fr: "Créez une note de réunion directement depuis le menu contextuel d'un dossier, y compris dans Notebook Navigator.",
+      es: "Crea una nota de reunión directamente desde el menú contextual de una carpeta, también en Notebook Navigator.",
+    },
+    new: {
+      en: [
+        "“New/Import meeting note” on folders in the file explorer",
+        "The same item in Notebook Navigator when that plugin is installed",
+        "Setting to show or hide the folder menu item (takes effect on the next right-click)",
+      ],
+      fr: [
+        "« Nouvelle/Importer une note de réunion » sur les dossiers dans l'explorateur de fichiers",
+        "Le même élément dans Notebook Navigator lorsque ce plugin est installé",
+        "Paramètre pour afficher ou masquer l'élément de menu de dossier (prend effet au prochain clic droit)",
+      ],
+      es: [
+        "« Nueva/Importar nota de reunión » en carpetas del explorador de archivos",
+        "El mismo elemento en Notebook Navigator cuando ese plugin está instalado",
+        "Ajuste para mostrar u ocultar el elemento de menú de carpeta (se aplica en el siguiente clic derecho)",
+      ],
+    },
+    updated: {
+      en: [
+        "Import window options appear immediately when the window opens",
+        "The note is always saved where the window says it will",
+      ],
+      fr: [
+        "Les options de la fenêtre d'importation s'affichent immédiatement à l'ouverture",
+        "La note est toujours enregistrée à l'emplacement indiqué dans la fenêtre",
+      ],
+      es: [
+        "Las opciones de la ventana de importación aparecen de inmediato al abrirla",
+        "La nota siempre se guarda donde indica la ventana",
+      ],
+    },
+  },
+  {
     version: "1.3.0",
     description: {
       en: "See what’s new when the plugin updates, and skip a step when importing into a blank note.",

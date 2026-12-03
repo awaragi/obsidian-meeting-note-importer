@@ -13,6 +13,10 @@ import {
   type ModalContext,
 } from "./modalContext";
 import {
+  getNotebookNavigatorMenus,
+  registerNotebookNavigatorFolderMenu,
+} from "./notebookNavigatorMenus";
+import {
   DEFAULT_SETTINGS,
   IcalMeetingNotesSettings,
   IcalMeetingNotesSettingTab,
@@ -340,6 +344,7 @@ class IcsDropModal extends Modal {
 export default class IcalMeetingNotesPlugin extends Plugin {
   settings!: IcalMeetingNotesSettings;
   private opening = false;
+  private notebookNavigatorMenuRegistered = false;
 
   async onload() {
     await this.loadSettings();
@@ -382,7 +387,30 @@ export default class IcalMeetingNotesPlugin extends Plugin {
       })
     );
 
+    this.tryRegisterNotebookNavigatorFolderMenu();
+    this.app.workspace.onLayoutReady(() => this.tryRegisterNotebookNavigatorFolderMenu());
+    // Cover Notebook Navigator loading after us during vault startup.
+    for (const delayMs of [250, 750, 1500]) {
+      const id = window.setTimeout(() => this.tryRegisterNotebookNavigatorFolderMenu(), delayMs);
+      this.register(() => window.clearTimeout(id));
+    }
+
     this.maybeShowWhatsNew();
+  }
+
+  private tryRegisterNotebookNavigatorFolderMenu() {
+    if (this.notebookNavigatorMenuRegistered) return;
+    const dispose = registerNotebookNavigatorFolderMenu(getNotebookNavigatorMenus(this.app), {
+      isEnabled: () => this.settings.showFolderMenu,
+      title: t("menu.folder_import"),
+      icon: "calendar-plus",
+      onOpen: (folderPath) => {
+        void this.openDropModal({ kind: "folder", tab: "file", folderPath });
+      },
+    });
+    if (!dispose) return;
+    this.notebookNavigatorMenuRegistered = true;
+    this.register(dispose);
   }
 
   async loadSettings() {

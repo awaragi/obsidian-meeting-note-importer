@@ -16,8 +16,9 @@ Delivered in two ordered phases within this change, with a manual-testing checkp
 - Public `processIcsContent` / `processEvent` keep working without a modal by resolving a default context themselves.
 
 **Phase 2 — Folder context menu**
-- Right-clicking a folder in the file explorer shows one item, "Create/import meeting note", which opens the import modal on the file tab, the same as the ribbon icon.
-- A new "Show folder menu item" setting, next to "Show ribbon icon", hides or shows that item. It is on by default and takes effect immediately.
+- Right-clicking a folder in the file explorer shows one item, "New/Import meeting note", which opens the import modal on the file tab, the same as the ribbon icon.
+- The same item is also registered on Notebook Navigator's folder context menu when that plugin is installed (soft dependency via its public `menus.registerFolderMenu` API).
+- A new "Show folder menu item" setting, next to "Show ribbon icon", hides or shows that item in both explorers. It is on by default and takes effect immediately.
 - The chosen folder takes precedence over the active-file folder and the fallback folder.
 - When opened from a folder, the override and rename toggles are not shown and no empty-note seeding applies; the modal always creates a new note in that folder.
 - The save-location line shows a distinct "Save to selected folder" label.
