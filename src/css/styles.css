@@ -325,6 +325,10 @@
   background-color: var(--background-modifier-hover);
 }
 
+.ical-instance-select__row--selected {
+  background-color: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+}
+
 .ical-instance-select__label {
   flex: 1;
 }

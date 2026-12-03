@@ -57,16 +57,28 @@ class InstanceSelectModal extends Modal {
 
     const list = contentEl.createDiv({ cls: "ical-instance-select__list" });
     const name = "ical-instance-choice";
+    let selectedRow: HTMLElement | null = null;
 
     this.instances.forEach((instance, index) => {
       const row = list.createEl("label", { cls: "ical-instance-select__row" });
       const radio = row.createEl("input", { type: "radio", attr: { name } });
       radio.checked = index === this.selectedIndex;
+      if (radio.checked) {
+        row.addClass("ical-instance-select__row--selected");
+        selectedRow = row;
+      }
       radio.addEventListener("change", () => {
         if (radio.checked) this.selectedIndex = index;
       });
       row.createSpan({ text: instance.label, cls: "ical-instance-select__label" });
     });
+
+    // Keep the default selection in view — lists can be long for daily series.
+    if (selectedRow) {
+      requestAnimationFrame(() => {
+        selectedRow?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      });
+    }
 
     new Setting(contentEl)
       .addButton((btn) =>
