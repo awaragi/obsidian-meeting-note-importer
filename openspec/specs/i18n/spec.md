@@ -176,13 +176,13 @@ The system SHALL add the following keys to all three locale files (en.json, fr.j
 - **WHEN** the active locale is English
 - **THEN** `menu.folder_import` is `New/Import meeting note`, `modal.save_to_selected` is `Save to selected folder`, and `settings.show_folder_menu.name` is `Show folder menu item`
 
-### Requirement: Instance picker strings are localized
+### Requirement: Inline instance picker strings are localized
 
-The system SHALL provide i18n keys for the series instance picker title, hint, confirm, and cancel actions in English, French, and Spanish.
+The system SHALL provide i18n keys for the inline series instance picker hint, Import confirm, and Start over action in English, French, and Spanish.
 
-#### Scenario: English picker title exists
+#### Scenario: English start over label exists
 - **WHEN** the locale is English
-- **THEN** the instance picker title string resolves to a non-empty localized value
+- **THEN** the instance picker start-over string resolves to a non-empty localized value
 
 ## Technical Notes
 

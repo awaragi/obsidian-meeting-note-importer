@@ -1,10 +1,21 @@
+.ical-modal {
+  --ical-panel-body-height: 220px;
+}
+
+.ical-file-panel-host {
+  margin-top: 16px;
+  min-height: var(--ical-panel-body-height);
+}
+
 .ical-modal .ical-drop-zone {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 16px;
+  box-sizing: border-box;
+  min-height: var(--ical-panel-body-height);
+  height: var(--ical-panel-body-height);
   padding: 48px 32px;
   border: 2px dashed var(--background-modifier-border);
   border-radius: var(--radius-m);
@@ -175,14 +186,42 @@
   border-color: var(--background-modifier-border);
 }
 
+/* Stack panels in one grid cell so the taller (file) panel always sets modal height */
+.ical-tab-panels {
+  display: grid;
+}
+
+.ical-tab-panels > .ical-tab-panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
 .ical-tab-panel--hidden {
-  display: none;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ical-tab-panels > .ical-tab-panel:not(.ical-tab-panel--hidden) {
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 1;
 }
 
 /* ── Manual entry form ─────────────────────────────────────────────────────── */
 
 .ical-manual-form {
-  padding: 12px 0 4px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: calc(16px + var(--ical-panel-body-height));
+  /* Top matches .ical-file-panel-host margin so Manual aligns with From File */
+  padding: 16px 0 4px;
+}
+
+.ical-manual-form .ical-modal-actions {
+  margin-top: auto;
+  margin-bottom: 8px;
 }
 
 .ical-manual-row {
@@ -213,9 +252,13 @@
   font-family: inherit;
 }
 
-.ical-manual-create {
-  margin-top: 12px;
+.ical-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
   width: 100%;
+  margin-top: 12px;
 }
 
 /* ── What's New modal ──────────────────────────────────────────────────────── */
@@ -295,28 +338,52 @@
   padding-left: 1.25rem;
 }
 
+.ical-modal .ical-drop-zone.ical-drop-zone--picker {
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 12px 16px;
+  cursor: default;
+  overflow: hidden;
+}
+
 .ical-instance-select__hint {
-  margin: 0 0 12px;
+  margin: 0;
   color: var(--text-muted);
+  text-align: left;
+  font-size: 0.9em;
+  line-height: 1.35;
+  width: 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .ical-instance-select__list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  max-height: 320px;
+  gap: 2px;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
-  margin-bottom: 12px;
-  padding: 4px;
+  padding: 2px;
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-s);
+  background: var(--background-primary);
+}
+
+.ical-drop-zone--picker .ical-modal-actions {
+  margin-top: 0;
 }
 
 .ical-instance-select__row {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 6px 10px;
   border-radius: var(--radius-s);
   cursor: pointer;
 }
@@ -331,4 +398,10 @@
 
 .ical-instance-select__label {
   flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  word-break: break-word;
 }

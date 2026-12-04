@@ -1,9 +1,15 @@
 import { App, Modal, Notice, Plugin, Setting, TFile, TFolder } from "obsidian";
 import { CHANGELOG, ChangelogEntry, entriesSince } from "./changelog";
 import { gatherContextFacts, type WorkspaceSeam } from "./contextFacts";
-import { parseOutlookText, MeetingEvent } from "./icalParser";
-import { applySeriesInstance, resolveIcsImport } from "./icsSeries";
-import { chooseSeriesInstance } from "./instanceSelectModal";
+import { MeetingEvent } from "./icalParser";
+import { ingestDataTransfer, ingestFile, type DropPayload } from "./dropIngest";
+import {
+  applySeriesInstance,
+  pickerInstanceSlice,
+  resolveIcsImport,
+  type IcsImportResolution,
+  type SeriesInstance,
+} from "./icsSeries";
 import {
   createMeetingNote,
   overrideMeetingNote,
@@ -68,29 +74,29 @@ function saveToLabelKey(
 // ── Drop Modal ─────────────────────────────────────────────────────────────
 
 class IcsDropModal extends Modal {
-  private onDrop: (e: DragEvent, action: NoteAction) => void;
-  private onFilePicked: (file: File, action: NoteAction) => void;
-  private onManualCreate: (event: MeetingEvent, action: NoteAction) => void;
+  private onProcessEvent: (event: MeetingEvent, action: NoteAction) => void | Promise<void>;
   private settings: IcalMeetingNotesSettings;
   private ctx: ModalContext;
 
   private overrideNote = false;
   private renameNote = false;
 
+  private filePanelHost!: HTMLElement;
+  private fileInput!: HTMLInputElement;
+  private selectedInstanceIndex = 0;
+  private pendingSeries: Extract<IcsImportResolution, { kind: "series" }> | null = null;
+  private ingesting = false;
+
   constructor(
     app: App,
     settings: IcalMeetingNotesSettings,
     ctx: ModalContext,
-    onDrop: (e: DragEvent, action: NoteAction) => void,
-    onFilePicked: (file: File, action: NoteAction) => void,
-    onManualCreate: (event: MeetingEvent, action: NoteAction) => void
+    onProcessEvent: (event: MeetingEvent, action: NoteAction) => void | Promise<void>
   ) {
     super(app);
     this.settings = settings;
     this.ctx = ctx;
-    this.onDrop = onDrop;
-    this.onFilePicked = onFilePicked;
-    this.onManualCreate = onManualCreate;
+    this.onProcessEvent = onProcessEvent;
     this.overrideNote = ctx.seed.override;
     this.renameNote = ctx.seed.rename;
   }
@@ -108,9 +114,10 @@ class IcsDropModal extends Modal {
     const tabFile = tabBar.createDiv({ cls: "ical-tab ical-tab--active", text: t("modal.tab_from_file") });
     const tabManual = tabBar.createDiv({ cls: "ical-tab", text: t("modal.tab_manual") });
 
-    // ── Tab panels ───────────────────────────────────────────────────────
-    const panelFile = contentEl.createDiv({ cls: "ical-tab-panel" });
-    const panelManual = contentEl.createDiv({ cls: "ical-tab-panel ical-tab-panel--hidden" });
+    // ── Tab panels (stacked so both contribute to height; avoids modal jump) ─
+    const panels = contentEl.createDiv({ cls: "ical-tab-panels" });
+    const panelFile = panels.createDiv({ cls: "ical-tab-panel" });
+    const panelManual = panels.createDiv({ cls: "ical-tab-panel ical-tab-panel--hidden" });
 
     this.buildFilePanel(panelFile);
     const manualTitleInput = this.buildManualPanel(panelManual);
@@ -206,7 +213,49 @@ class IcsDropModal extends Modal {
   }
 
   private buildFilePanel(container: HTMLElement): void {
-    const zone = container.createDiv({ cls: "ical-drop-zone" });
+    this.filePanelHost = container.createDiv({ cls: "ical-file-panel-host" });
+
+    this.fileInput = container.createEl("input", {
+      type: "file",
+      attr: { accept: ".ics,.ical,text/calendar", style: "display:none" },
+    });
+    this.fileInput.addEventListener("change", () => {
+      const file = this.fileInput.files?.[0];
+      this.fileInput.value = "";
+      if (file) void this.acceptPayloadFromFile(file);
+    });
+
+    this.showDropZone();
+  }
+
+  private wireZoneDropTarget(zone: HTMLElement, opts: { browseOnClick: boolean }): void {
+    if (opts.browseOnClick) {
+      zone.addEventListener("click", () => this.fileInput.click());
+    }
+
+    zone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.addClass("ical-drop-zone--over");
+    });
+
+    zone.addEventListener("dragleave", () => {
+      zone.removeClass("ical-drop-zone--over");
+    });
+
+    zone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.removeClass("ical-drop-zone--over");
+      void this.acceptPayloadFromDrag(e);
+    });
+  }
+
+  private showDropZone(): void {
+    this.pendingSeries = null;
+    this.filePanelHost.empty();
+
+    const zone = this.filePanelHost.createDiv({ cls: "ical-drop-zone" });
 
     const iconWrap = zone.createDiv({ cls: "ical-cal-icon" });
     const rings = iconWrap.createDiv({ cls: "ical-cal-rings" });
@@ -223,39 +272,141 @@ class IcsDropModal extends Modal {
     zone.createEl("p", { cls: "ical-drop-label", text: t("modal.drop_label") });
     zone.createEl("p", { cls: "ical-drop-hint", text: t("modal.drop_hint") });
 
-    const fileInput = container.createEl("input", {
-      type: "file",
-      attr: { accept: ".ics,.ical,text/calendar", style: "display:none" },
+    this.wireZoneDropTarget(zone, { browseOnClick: true });
+  }
+
+  private showInstancePicker(series: Extract<IcsImportResolution, { kind: "series" }>): void {
+    // Picker lists a few occurrences around the suggestion — not the whole expansion.
+    const slice = pickerInstanceSlice(series.instances, series.suggestedIndex);
+    this.pendingSeries = { ...series, instances: slice.instances, suggestedIndex: slice.selectedIndex };
+    this.selectedInstanceIndex = slice.selectedIndex;
+    this.filePanelHost.empty();
+
+    const zone = this.filePanelHost.createDiv({
+      cls: "ical-drop-zone ical-drop-zone--picker",
     });
-    fileInput.addEventListener("change", () => {
-      const file = fileInput.files?.[0];
-      if (file) {
+
+    zone.createEl("p", {
+      cls: "ical-instance-select__hint",
+      text: t("modal.instance_select.hint", { title: series.base.title }),
+    });
+
+    const list = zone.createDiv({ cls: "ical-instance-select__list" });
+    const name = "ical-instance-choice";
+    let selectedRow: HTMLElement | null = null;
+
+    slice.instances.forEach((instance, index) => {
+      const row = list.createEl("label", { cls: "ical-instance-select__row" });
+      const radio = row.createEl("input", { type: "radio", attr: { name } });
+      radio.checked = index === this.selectedInstanceIndex;
+      if (radio.checked) {
+        row.addClass("ical-instance-select__row--selected");
+        selectedRow = row;
+      }
+      radio.addEventListener("change", () => {
+        if (!radio.checked) return;
+        this.selectedInstanceIndex = index;
+        list
+          .querySelectorAll(".ical-instance-select__row--selected")
+          .forEach((el) => el.removeClass("ical-instance-select__row--selected"));
+        row.addClass("ical-instance-select__row--selected");
+      });
+      row.addEventListener("click", (e) => e.stopPropagation());
+      row.createSpan({ text: instance.label, cls: "ical-instance-select__label" });
+    });
+
+    if (selectedRow) {
+      requestAnimationFrame(() => {
+        selectedRow?.scrollIntoView({ block: "center", inline: "nearest" });
+      });
+    }
+
+    const actions = zone.createDiv({ cls: "ical-modal-actions" });
+    const startOverBtn = actions.createEl("button", {
+      text: t("modal.instance_select.start_over"),
+    });
+    startOverBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.showDropZone();
+    });
+    const importBtn = actions.createEl("button", {
+      cls: "mod-cta",
+      text: t("modal.instance_select.confirm"),
+    });
+    importBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.confirmSelectedInstance();
+    });
+
+    // Still accept another ICS / Outlook drop to restart ingest.
+    this.wireZoneDropTarget(zone, { browseOnClick: false });
+  }
+
+  private confirmSelectedInstance(): void {
+    if (!this.pendingSeries) return;
+    const instance: SeriesInstance | undefined =
+      this.pendingSeries.instances[this.selectedInstanceIndex];
+    if (!instance) return;
+    const event = applySeriesInstance(this.pendingSeries.base, instance);
+    const action = this.buildAction();
+    this.close();
+    void this.onProcessEvent(event, action);
+  }
+
+  private async acceptPayloadFromDrag(e: DragEvent): Promise<void> {
+    const dt = e.dataTransfer;
+    if (!dt) {
+      new Notice(t("notice.no_data"));
+      return;
+    }
+    const payload = await ingestDataTransfer(dt);
+    if (!payload) {
+      new Notice(t("notice.no_calendar"));
+      return;
+    }
+    await this.acceptPayload(payload);
+  }
+
+  private async acceptPayloadFromFile(file: File): Promise<void> {
+    try {
+      await this.acceptPayload(await ingestFile(file));
+    } catch (err) {
+      new Notice(t("notice.read_failed"));
+      console.error("iCal Meeting Notes read error:", err);
+    }
+  }
+
+  private async acceptPayload(payload: DropPayload): Promise<void> {
+    if (this.ingesting) return;
+    this.ingesting = true;
+    try {
+      if (payload.kind === "outlook") {
         const action = this.buildAction();
         this.close();
-        this.onFilePicked(file, action);
+        await this.onProcessEvent(payload.event, action);
+        return;
       }
-    });
 
-    zone.addEventListener("click", () => fileInput.click());
+      let resolution: IcsImportResolution;
+      try {
+        resolution = resolveIcsImport(payload.raw);
+      } catch (err) {
+        new Notice(t("notice.parse_failed", { name: payload.sourceName, err: String(err) }));
+        console.error("iCal Meeting Notes parse error:", err);
+        return;
+      }
 
-    zone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      zone.addClass("ical-drop-zone--over");
-    });
+      if (resolution.kind === "event") {
+        const action = this.buildAction();
+        this.close();
+        await this.onProcessEvent(resolution.event, action);
+        return;
+      }
 
-    zone.addEventListener("dragleave", () => {
-      zone.removeClass("ical-drop-zone--over");
-    });
-
-    zone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      zone.removeClass("ical-drop-zone--over");
-      const action = this.buildAction();
-      this.close();
-      this.onDrop(e, action);
-    });
+      this.showInstancePicker(resolution);
+    } finally {
+      this.ingesting = false;
+    }
   }
 
   private buildManualPanel(container: HTMLElement): HTMLInputElement {
@@ -296,9 +447,10 @@ class IcsDropModal extends Modal {
       attr: { value: endDefault, step: stepSeconds },
     });
 
-    // Create button
-    const btn = form.createEl("button", {
-      cls: "mod-cta ical-manual-create",
+    // Create — same action-row style as Import / Start over on the file tab
+    const actions = form.createDiv({ cls: "ical-modal-actions" });
+    const btn = actions.createEl("button", {
+      cls: "mod-cta",
       text: t("modal.manual_create_button"),
     });
     titleInput.addEventListener("keydown", (e) => {
@@ -320,7 +472,7 @@ class IcsDropModal extends Modal {
       };
       const action = this.buildAction();
       this.close();
-      this.onManualCreate(event, action);
+      void this.onProcessEvent(event, action);
     });
 
     return titleInput;
@@ -463,105 +615,12 @@ export default class IcalMeetingNotesPlugin extends Plugin {
     try {
       const facts = await gatherContextFacts(entry, this.buildWorkspaceSeam(), this.settings);
       const ctx = resolveModalContext(entry, facts, this.settings);
-      new IcsDropModal(
-        this.app,
-        this.settings,
-        ctx,
-        (e, action) => this.handleDrop(e, action),
-        (file, action) => this.readFileAsText(file, action),
-        (event, action) => void this.processEvent(event, action)
+      new IcsDropModal(this.app, this.settings, ctx, (event, action) =>
+        void this.processEvent(event, action)
       ).open();
     } finally {
       this.opening = false;
     }
-  }
-
-  /**
-   * Try every possible transfer format Outlook / macOS might provide:
-   * 1. dataTransfer.files — standard file drop (.ics file on disk)
-   * 2. dataTransfer.getData("text/calendar") — inline iCal text
-   * 3. dataTransfer.getData("text/plain") — plain text that might be iCal
-   * 4. dataTransfer.items with getAsFile() — alternative file accessor
-   */
-  private handleDrop(e: DragEvent, action: NoteAction) {
-    const dt = e.dataTransfer;
-    if (!dt) {
-      new Notice(t("notice.no_data"));
-      return;
-    }
-
-    // 1. Files — standard .ics file drop (e.g. from Finder)
-    for (const file of Array.from(dt.files)) {
-      if (file.type === "text/calendar" || /\.(ics|ical)$/i.test(file.name) || file.size > 0) {
-        this.readFileAsText(file, action);
-        return;
-      }
-    }
-
-    // 2. Items — alternative file accessor in some Electron contexts
-    for (const item of Array.from(dt.items)) {
-      if (item.kind === "file") {
-        const file = item.getAsFile();
-        if (file) {
-          this.readFileAsText(file, action);
-          return;
-        }
-      }
-    }
-
-    // 3. Inline text — iCal format sent directly (text/calendar or text/plain)
-    for (const mimeType of ["text/calendar", "text/plain"]) {
-      const text = dt.getData(mimeType);
-      if (!text) continue;
-      if (text.includes("BEGIN:VCALENDAR")) {
-        void this.processIcsContent(text, "dropped-event.ics", action);
-        return;
-      }
-      // 4. Outlook for Mac plain-text summary (no BEGIN:VCALENDAR)
-      const event = parseOutlookText(text);
-      if (event) {
-        void this.processEvent(event, action);
-        return;
-      }
-    }
-
-    new Notice(t("notice.no_calendar"));
-  }
-
-  private readFileAsText(file: File, action: NoteAction) {
-    const reader = new FileReader();
-    reader.onload = async (ev) => {
-      const raw = ev.target?.result;
-      if (typeof raw === "string") await this.processIcsContent(raw, file.name, action);
-    };
-    reader.onerror = () => new Notice(t("notice.read_failed"));
-    reader.readAsText(file, "utf-8");
-  }
-
-  async processIcsContent(raw: string, sourceName: string, action?: NoteAction) {
-    let resolution;
-    try {
-      resolution = resolveIcsImport(raw);
-    } catch (err) {
-      new Notice(t("notice.parse_failed", { name: sourceName, err: String(err) }));
-      console.error("iCal Meeting Notes parse error:", err);
-      return;
-    }
-
-    if (resolution.kind === "event") {
-      await this.processEvent(resolution.event, action);
-      return;
-    }
-
-    const chosen = await chooseSeriesInstance(
-      this.app,
-      resolution.base.title,
-      resolution.instances,
-      resolution.suggestedIndex
-    );
-    if (!chosen) return;
-
-    await this.processEvent(applySeriesInstance(resolution.base, chosen), action);
   }
 
   async processEvent(event: MeetingEvent, action?: NoteAction) {

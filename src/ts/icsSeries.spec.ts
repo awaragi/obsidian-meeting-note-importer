@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applySeriesInstance,
   pickClosestIndex,
+  pickerInstanceSlice,
   resolveIcsImport,
   type SeriesInstance,
 } from "./icsSeries";
@@ -109,6 +110,36 @@ describe("pickClosestIndex", () => {
       { startMs: 400, date: "c", startTime: "", endTime: "", location: "", label: "c" },
     ] satisfies SeriesInstance[];
     expect(pickClosestIndex(instances, 210)).toBe(1);
+  });
+});
+
+describe("pickerInstanceSlice", () => {
+  const items = [0, 1, 2, 3, 4, 5, 6].map((i) => ({
+    startMs: i,
+    date: `d${i}`,
+    startTime: "",
+    endTime: "",
+    location: "",
+    label: `d${i}`,
+  })) satisfies SeriesInstance[];
+
+  it("keeps a few occurrences before and after the center", () => {
+    const slice = pickerInstanceSlice(items, 3, 2);
+    expect(slice.instances.map((i) => i.date)).toEqual(["d1", "d2", "d3", "d4", "d5"]);
+    expect(slice.selectedIndex).toBe(2);
+  });
+
+  it("clamps at the edges", () => {
+    expect(pickerInstanceSlice(items, 0, 2).instances.map((i) => i.date)).toEqual([
+      "d0",
+      "d1",
+      "d2",
+    ]);
+    expect(pickerInstanceSlice(items, 6, 2).instances.map((i) => i.date)).toEqual([
+      "d4",
+      "d5",
+      "d6",
+    ]);
   });
 });
 

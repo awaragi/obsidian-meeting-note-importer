@@ -10,6 +10,9 @@ export const SERIES_WINDOW_PAST_DAYS = 14;
 export const SERIES_WINDOW_FUTURE_DAYS = 28;
 export const SERIES_INSTANCE_CAP = 60;
 
+/** How many occurrences before/after the suggested one to list in the picker. */
+export const PICKER_OCCURRENCE_RADIUS = 3;
+
 export interface SeriesInstance {
   date: string;
   startTime: string;
@@ -50,6 +53,25 @@ export function pickClosestIndex(instances: SeriesInstance[], anchorMs: number):
     }
   }
   return best;
+}
+
+/**
+ * Slice of occurrences for the picker UI: a few before and after `centerIndex`
+ * (not the entire expanded series).
+ */
+export function pickerInstanceSlice(
+  instances: SeriesInstance[],
+  centerIndex: number,
+  radius: number = PICKER_OCCURRENCE_RADIUS
+): { instances: SeriesInstance[]; selectedIndex: number } {
+  if (instances.length === 0) return { instances: [], selectedIndex: 0 };
+  const center = Math.min(Math.max(centerIndex, 0), instances.length - 1);
+  const start = Math.max(0, center - radius);
+  const end = Math.min(instances.length, center + radius + 1);
+  return {
+    instances: instances.slice(start, end),
+    selectedIndex: center - start,
+  };
 }
 
 function addDays(d: Date, days: number): Date {
