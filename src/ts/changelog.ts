@@ -22,15 +22,15 @@ export const CHANGELOG: ChangelogEntry[] = [
     new: {
       en: [
         "Custom note templates now support {{startTime}}, {{endTime}}, {{organizer}}, {{location}}, {{meetingUrl}}, {{description}}, and {{attendees}} (in addition to {{date}} and {{title}})",
-        "When you import a recurring .ics series, choose which occurrence in the import window — the closest to the file’s timestamp is suggested",
+        "When you import a recurring .ics series, pick which occurrence right in the import window — a short list around the file’s timestamp is shown (closest suggested and scrolled into view); Start over or drop another invite to try again",
       ],
       fr: [
         "Les modèles de note personnalisés prennent désormais en charge {{startTime}}, {{endTime}}, {{organizer}}, {{location}}, {{meetingUrl}}, {{description}} et {{attendees}} (en plus de {{date}} et {{title}})",
-        "Lors de l'import d'une série .ics récurrente, choisissez l'occurrence dans la fenêtre d'import — celle la plus proche de l'horodatage du fichier est proposée",
+        "Lors de l'import d'une série .ics récurrente, choisissez l'occurrence directement dans la fenêtre d'import — une courte liste autour de l'horodatage du fichier est affichée (la plus proche proposée et visible); Recommencer ou déposez une autre invitation pour réessayer",
       ],
       es: [
         "Las plantillas de nota personalizadas ahora admiten {{startTime}}, {{endTime}}, {{organizer}}, {{location}}, {{meetingUrl}}, {{description}} y {{attendees}} (además de {{date}} y {{title}})",
-        "Al importar una serie .ics recurrente, elige la ocurrencia en la ventana de importación — se sugiere la más cercana a la marca de tiempo del archivo",
+        "Al importar una serie .ics recurrente, elige la ocurrencia en la misma ventana de importación — se muestra una lista corta alrededor de la marca de tiempo del archivo (la más cercana sugerida y visible); Empezar de nuevo o suelta otra invitación para intentarlo otra vez",
       ],
     },
     updated: {
